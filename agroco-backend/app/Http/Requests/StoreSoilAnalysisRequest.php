@@ -18,6 +18,13 @@ class StoreSoilAnalysisRequest extends FormRequest
             'sampled_at'        => $this->input('sampled_at', $this->input('fecha_muestra')),
             'yield_target_t_ha' => $this->input('yield_target_t_ha', $this->input('objetivo_t_ha')),
 
+            // Propiedades fisicoquímicas
+            'ph'         => $this->input('ph',         $this->input('pH')),
+            'cec_cmol'   => $this->input('cec_cmol',   $this->input('cic_cmol', $this->input('CEC_cmolkg'))),
+            'mo_percent' => $this->input('mo_percent', $this->input('mo_pct', $this->input('MO_pct'))),
+            'ec_dS_m'    => $this->input('ec_dS_m',    $this->input('ce_ds_m', $this->input('CE_dSm'))),
+            'na_cmol'    => $this->input('na_cmol',    $this->input('Na_cmolkg')),
+
             'p_mgkg'  => $this->input('p_mgkg',  $this->input('P_mgkg')),
             'k_cmol'  => $this->input('k_cmol',  $this->input('K_cmolkg')),
             'ca_cmol' => $this->input('ca_cmol', $this->input('Ca_cmolkg')),
@@ -37,6 +44,12 @@ class StoreSoilAnalysisRequest extends FormRequest
         return [
             'sampled_at'        => ['nullable', 'date'],
             'yield_target_t_ha' => ['required', 'numeric', 'min:4', 'max:12'],
+
+            'ph'         => ['nullable', 'numeric', 'min:3', 'max:10'],
+            'cec_cmol'   => ['nullable', 'numeric', 'min:0.5', 'max:100'],
+            'mo_percent' => ['nullable', 'numeric', 'min:0', 'max:30'],
+            'ec_dS_m'    => ['nullable', 'numeric', 'min:0', 'max:20'],
+            'na_cmol'    => ['nullable', 'numeric', 'min:0', 'max:10'],
 
             'p_mgkg'  => ['nullable', 'numeric', 'min:0', 'max:200'],
             'k_cmol'  => ['nullable', 'numeric', 'min:0', 'max:5'],

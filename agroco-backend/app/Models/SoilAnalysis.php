@@ -15,6 +15,13 @@ class SoilAnalysis extends Model
         'sampled_at',
         'yield_target_t_ha',
 
+        // Fisicoquímicas
+        'ph',
+        'cec_cmol',
+        'mo_percent',
+        'ec_dS_m',
+        'na_cmol',
+
         // Mayores
         'p_mgkg',
         'k_cmol',

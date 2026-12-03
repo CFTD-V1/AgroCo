@@ -91,5 +91,22 @@ return [
         'cal_agricola'       => 2000,
         'dolomita'           => 2000,
         'kieserita_16mg_13s' => 500,
+        'encalantes_total'   => 2000, // cal + dolomita juntas
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Rangos de pH para elegir enmiendas de Ca y Mg
+    |--------------------------------------------------------------------------
+    |
+    | pH < acid_below            → encalar (dolomita / cal agrícola)
+    | acid_below ≤ pH ≤ alkaline_above → yeso y kieserita (no cambian el pH)
+    | pH > alkaline_above        → nunca encalar; Ca con yeso
+    | Sin dato de pH             → no se recomienda cal ni dolomita
+    |
+    */
+    'ph' => [
+        'acid_below'     => 5.5,
+        'alkaline_above' => 7.5,
     ],
 ];

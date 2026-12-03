@@ -17,6 +17,13 @@ class SoilAnalysisResource extends JsonResource
             'fecha_muestreo'         => optional($this->sampled_at)->toDateString(),
             'meta_rendimiento_t_ha'  => $this->yield_target_t_ha !== null ? (float) $this->yield_target_t_ha : null,
 
+            // === Propiedades fisicoquímicas ===
+            'ph'                     => $this->ph           !== null ? (float) $this->ph : null,
+            'cic_cmol'               => $this->cec_cmol     !== null ? (float) $this->cec_cmol : null,
+            'materia_organica_pct'   => $this->mo_percent   !== null ? (float) $this->mo_percent : null,
+            'conductividad_ds_m'     => $this->ec_dS_m      !== null ? (float) $this->ec_dS_m : null,
+            'sodio_cmol'             => $this->na_cmol      !== null ? (float) $this->na_cmol : null,
+
             // === Elementos mayores ===
             'fosforo_mgkg'           => $this->p_mgkg       !== null ? (float) $this->p_mgkg : null,
             'potasio_cmol'           => $this->k_cmol       ?? $this->k_cmolkg ?? null,

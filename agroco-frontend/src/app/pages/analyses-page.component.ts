@@ -52,6 +52,13 @@ type Analysis = { id: number; lote_id: number; meta_rendimiento_t_ha: number | n
             </div>
           </div>
           <div class="row" *ngIf="form.lotId && form.sampled_at">
+            <div class="col"><label>pH</label><input class="input" type="number" step="0.1" min="3" max="10" [(ngModel)]="form.ph" name="ph" /></div>
+            <div class="col"><label>CIC (cmol/kg)</label><input class="input" type="number" step="0.1" min="0.5" max="100" [(ngModel)]="form.cec_cmol" name="cec_cmol" /></div>
+            <div class="col"><label>MO – Materia orgánica (%)</label><input class="input" type="number" step="0.1" min="0" max="30" [(ngModel)]="form.mo_percent" name="mo_percent" /></div>
+            <div class="col"><label>CE – Conductividad (dS/m)</label><input class="input" type="number" step="0.01" min="0" max="20" [(ngModel)]="form.ec_dS_m" name="ec_dS_m" /></div>
+            <div class="col"><label>Na – Sodio (cmol/kg)</label><input class="input" type="number" step="0.01" min="0" max="10" [(ngModel)]="form.na_cmol" name="na_cmol" /></div>
+          </div>
+          <div class="row" *ngIf="form.lotId && form.sampled_at">
             <div class="col"><label>P – Fósforo (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.p_mgkg" name="p" /></div>
             <div class="col"><label>K – Potasio (cmol/kg)</label><input class="input" type="number" [(ngModel)]="form.k_cmol" name="k" /></div>
             <div class="col"><label>Ca – Calcio (cmol/kg)</label><input class="input" type="number" [(ngModel)]="form.ca_cmol" name="ca" /></div>
@@ -335,7 +342,7 @@ export class AnalysesPageComponent implements OnInit {
   loading = signal(false);
   planInProgress = signal<number | null>(null);
   showLegacyList = false;
-  form: any = { lotId: '', sampled_at: '', yield_target_t_ha: '7', p_mgkg: '', k_cmol: '', ca_cmol: '', mg_cmol: '', s_mgkg: '', b_mgkg: '', fe_mgkg: '', mn_mgkg: '', zn_mgkg: '', cu_mgkg: '' };
+  form: any = { lotId: '', sampled_at: '', yield_target_t_ha: '7', ph: '', cec_cmol: '', mo_percent: '', ec_dS_m: '', na_cmol: '', p_mgkg: '', k_cmol: '', ca_cmol: '', mg_cmol: '', s_mgkg: '', b_mgkg: '', fe_mgkg: '', mn_mgkg: '', zn_mgkg: '', cu_mgkg: '' };
 
   constructor(private api: ApiService, public auth: AuthService, private toast: ToastService) {}
 
@@ -397,13 +404,13 @@ export class AnalysesPageComponent implements OnInit {
     this.error.set(null);
     try {
       const payload: any = { sampled_at: this.form.sampled_at || undefined, yield_target_t_ha: Number(this.form.yield_target_t_ha) };
-      for (const k of ['p_mgkg','k_cmol','ca_cmol','mg_cmol','s_mgkg','b_mgkg','fe_mgkg','mn_mgkg','zn_mgkg','cu_mgkg']) {
+      for (const k of ['ph','cec_cmol','mo_percent','ec_dS_m','na_cmol','p_mgkg','k_cmol','ca_cmol','mg_cmol','s_mgkg','b_mgkg','fe_mgkg','mn_mgkg','zn_mgkg','cu_mgkg']) {
         if (this.form[k] !== '' && this.form[k] !== null && this.form[k] !== undefined) {
           payload[k] = Number(this.form[k]);
         }
       }
       await this.api.post(`/api/v1/lots/${this.form.lotId}/soil-analyses`, payload, true);
-      this.form = { lotId: '', sampled_at: '', yield_target_t_ha: '7', p_mgkg: '', k_cmol: '', ca_cmol: '', mg_cmol: '', s_mgkg: '', b_mgkg: '', fe_mgkg: '', mn_mgkg: '', zn_mgkg: '', cu_mgkg: '' };
+      this.form = { lotId: '', sampled_at: '', yield_target_t_ha: '7', ph: '', cec_cmol: '', mo_percent: '', ec_dS_m: '', na_cmol: '', p_mgkg: '', k_cmol: '', ca_cmol: '', mg_cmol: '', s_mgkg: '', b_mgkg: '', fe_mgkg: '', mn_mgkg: '', zn_mgkg: '', cu_mgkg: '' };
       await this.load();
       this.toast.show('Análisis creado correctamente', 'success');
     } catch (e: any) {

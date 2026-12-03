@@ -256,6 +256,27 @@ $topProducts = collect($resumenCompra)
         </div>
     </div>
 
+    {{-- ENMIENDAS SEGUN EL PH --}}
+    @if(!empty($amendmentNotes))
+        <div class="card section">
+            <h2>pH del suelo y enmiendas (cal, dolomita, yeso)</h2>
+            @foreach($amendmentNotes as $note)
+                <p class="small">{{ $note }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- MATERIA ORGANICA --}}
+    @if(!empty($organicRecommendation))
+        <div class="card section">
+            <h2>Materia organica del suelo</h2>
+            <p class="small">
+                Materia organica medida: {{ $fmt($soil->mo_percent, 1) }} %.
+                {{ $organicRecommendation }}
+            </p>
+        </div>
+    @endif
+
     {{-- PRODUCTOS TOTALES --}}
     <div class="card section">
         <h2>Productos totales (que comprar y cuanto)</h2>

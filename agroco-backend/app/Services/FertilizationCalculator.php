@@ -10,7 +10,8 @@ use Illuminate\Support\Arr;
  *
  * Objetivos:
  * - Calcular dosis base de N, P2O5, K2O y S según fertilidad y meta de rendimiento.
- * - Ajustar Ca y Mg a partir de las metas de saturación.
+ * - Ajustar Ca y Mg a partir de las metas de saturación, eligiendo la enmienda según el pH
+ *   (ácido: cal/dolomita; neutro o alcalino: yeso/kieserita; sin pH: nunca encalar).
  * - Recomendar aplicaciones de micronutrientes cuando estén por debajo del nivel crítico.
  * - Generar una mezcla de productos y un cronograma simple (siembra, macollamiento, espigamiento).
  */
@@ -74,6 +75,12 @@ class FertilizationCalculator
         'cal_agricola'       => 2000.0,
         'dolomita'           => 2000.0,
         'kieserita_16mg_13s' => 500.0,
+        'encalantes_total'   => 2000.0, // cal + dolomita juntas
+    ];
+
+    private const PH_LIMITS = [
+        'acid_below'     => 5.5, // por debajo: encalar
+        'alkaline_above' => 7.5, // por encima: nunca encalar
     ];
 
     public function buildPlan(SoilAnalysis $analysis): array
@@ -105,8 +112,8 @@ class FertilizationCalculator
         $useMnFoliar = $analysis->mn_mgkg !== null && (float) $analysis->mn_mgkg < $mnCritical;
 
         $organicRecommendation = null;
-        if (isset($analysis->mo_pct)) {
-            $mo = (float) $analysis->mo_pct;
+        if ($analysis->mo_percent !== null) {
+            $mo = (float) $analysis->mo_percent;
             if ($mo < 3.0) {
                 $organicRecommendation = 'Se recomienda aplicar entre 2 y 4 t/ha de compost o abono orgánico bien descompuesto para mejorar la materia orgánica y la estructura del suelo.';
             } else {
@@ -114,32 +121,72 @@ class FertilizationCalculator
             }
         }
 
-        // Ajustes de Ca y Mg por saturación
+        // Ajustes de Ca y Mg por saturación (sin CIC o sin el catión no hay base para calcular)
         $calciumNeed = $this->baseDeficit(
-            value: (float) $analysis->ca_cmol,
+            value: $analysis->ca_cmol,
             targetPercent: $satTargets['Ca'] ?? self::TARGETS['sat']['Ca'],
-            cec: (float) $analysis->cec_cmol,
+            cec: $analysis->cec_cmol,
             factor: $cmolToKg['Ca']
         );
 
         $magnesiumNeed = $this->baseDeficit(
-            value: (float) $analysis->mg_cmol,
+            value: $analysis->mg_cmol,
             targetPercent: $satTargets['Mg'] ?? self::TARGETS['sat']['Mg'],
-            cec: (float) $analysis->cec_cmol,
+            cec: $analysis->cec_cmol,
             factor: $cmolToKg['Mg']
         );
 
         // Distribución de productos
         $products = array_fill_keys(array_keys($sources), 0.0);
 
-        // Enmiendas de Ca y Mg
-        $gypsum = $calciumNeed > 0
-            ? min($calciumNeed / $sources['yeso_agricola']['Ca'], $maxAmend['yeso_agricola'])
-            : 0.0;
-        $products['yeso_agricola'] = round($gypsum, 1);
-        $calciumNeed = max(0.0, $calciumNeed - $gypsum * $sources['yeso_agricola']['Ca']);
-        $sulfur = max(0.0, $sulfur - $gypsum * $sources['yeso_agricola']['S']);
+        // Enmiendas de Ca y Mg según el pH
+        $phLimits = config('nutrients.ph', self::PH_LIMITS);
+        $phClass = $this->classifyPh($analysis->ph, $phLimits);
+        $amendmentNotes = [];
 
+        if ($phClass === 'acid') {
+            // Suelo ácido: materiales encalantes (aportan Ca/Mg y suben el pH), con tope conjunto.
+            $limingBudget = (float) ($maxAmend['encalantes_total'] ?? self::MAX_AMENDMENTS['encalantes_total']);
+
+            $dolomite = $magnesiumNeed > 0
+                ? min($magnesiumNeed / $sources['dolomita']['Mg'], $maxAmend['dolomita'], $limingBudget)
+                : 0.0;
+            $products['dolomita'] = round($dolomite, 1);
+            $limingBudget -= $dolomite;
+            $calciumNeed = max(0.0, $calciumNeed - $dolomite * $sources['dolomita']['Ca']);
+            $magnesiumNeed = max(0.0, $magnesiumNeed - $dolomite * $sources['dolomita']['Mg']);
+
+            $lime = $calciumNeed > 0
+                ? min($calciumNeed / $sources['cal_agricola']['Ca'], $maxAmend['cal_agricola'], $limingBudget)
+                : 0.0;
+            $products['cal_agricola'] = round($lime, 1);
+            $calciumNeed = max(0.0, $calciumNeed - $lime * $sources['cal_agricola']['Ca']);
+
+            if ($dolomite + $lime > 0) {
+                $amendmentNotes[] = sprintf(
+                    'El suelo es ácido (pH %s): se recomienda encalar. Aplica la cal o dolomita al menos 15 a 30 días antes de la siembra e incorpórala al suelo.',
+                    $this->formatPh($analysis->ph)
+                );
+            }
+        } elseif ($calciumNeed > 0 || $magnesiumNeed > 0) {
+            $amendmentNotes[] = match ($phClass) {
+                'alkaline' => sprintf('El suelo es alcalino (pH %s): no se recomienda cal ni dolomita porque subirían aún más el pH. El calcio se aporta con yeso.', $this->formatPh($analysis->ph)),
+                'neutral'  => sprintf('El pH del suelo (%s) es adecuado: no hace falta encalar. El calcio se aporta con yeso, que no cambia el pH.', $this->formatPh($analysis->ph)),
+                default    => 'Sin dato de pH no se recomienda cal ni dolomita. Mide el pH del suelo para saber si es necesario encalar.',
+            };
+        }
+
+        // Yeso: fuente de Ca cuando no se encala (no modifica el pH)
+        if ($phClass !== 'acid') {
+            $gypsum = $calciumNeed > 0
+                ? min($calciumNeed / $sources['yeso_agricola']['Ca'], $maxAmend['yeso_agricola'])
+                : 0.0;
+            $products['yeso_agricola'] = round($gypsum, 1);
+            $calciumNeed = max(0.0, $calciumNeed - $gypsum * $sources['yeso_agricola']['Ca']);
+            $sulfur = max(0.0, $sulfur - $gypsum * $sources['yeso_agricola']['S']);
+        }
+
+        // Kieserita: Mg que falte, en cualquier pH (no modifica el pH)
         $kieserite = $magnesiumNeed > 0
             ? min($magnesiumNeed / $sources['kieserita_16mg_13s']['Mg'], $maxAmend['kieserita_16mg_13s'])
             : 0.0;
@@ -147,17 +194,8 @@ class FertilizationCalculator
         $magnesiumNeed = max(0.0, $magnesiumNeed - $kieserite * $sources['kieserita_16mg_13s']['Mg']);
         $sulfur = max(0.0, $sulfur - $kieserite * $sources['kieserita_16mg_13s']['S']);
 
-        if ($calciumNeed > 0) {
-            $lime = min($calciumNeed / $sources['cal_agricola']['Ca'], $maxAmend['cal_agricola']);
-            $products['cal_agricola'] = round($lime, 1);
-            $calciumNeed = max(0.0, $calciumNeed - $lime * $sources['cal_agricola']['Ca']);
-        }
-
-        if ($magnesiumNeed > 0) {
-            $dolomite = min($magnesiumNeed / $sources['dolomita']['Mg'], $maxAmend['dolomita']);
-            $products['dolomita'] = round($dolomite, 1);
-            $calciumNeed = max(0.0, $calciumNeed - $dolomite * $sources['dolomita']['Ca']);
-            $magnesiumNeed = max(0.0, $magnesiumNeed - $dolomite * $sources['dolomita']['Mg']);
+        if ($calciumNeed > 1.0 || $magnesiumNeed > 1.0) {
+            $amendmentNotes[] = 'El déficit de calcio o magnesio supera lo que es práctico aplicar en una campaña: el resto se corrige de forma gradual. Repite el análisis de suelo antes de la próxima siembra.';
         }
 
         // Nitrogen and Sulfur with ammonium sulfate
@@ -226,6 +264,8 @@ class FertilizationCalculator
                 'use_zn_soil'  => $useZnSoil,
                 'use_mn_foliar'=> $useMnFoliar,
                 'organic_matter_recommendation' => $organicRecommendation,
+                'ph_class'     => $phClass,
+                'amendment_notes' => $amendmentNotes,
             ],
             'products' => array_map(fn ($value) => round((float) $value, 1), $products),
             'split'    => $schedule,
@@ -267,23 +307,60 @@ class FertilizationCalculator
         };
     }
 
-    private function baseDeficit(float $value, float $targetPercent, float $cec, float $factor): float
+    /**
+     * Déficit de un catión frente a su meta de saturación, en kg/ha.
+     * Sin CIC o sin el valor del catión no se puede estimar: devuelve 0 (no se recomienda enmienda).
+     */
+    private function baseDeficit(mixed $value, float $targetPercent, mixed $cec, float $factor): float
     {
-        $cec = max(0.1, $cec);
-        $current = max(0.0, $value);
+        if ($value === null || $cec === null || (float) $cec <= 0.0) {
+            return 0.0;
+        }
+
+        $cec = (float) $cec;
+        $current = max(0.0, (float) $value);
         $target = ($targetPercent / 100.0) * $cec;
         $deficit = max(0.0, $target - $current);
 
         return $deficit * $factor;
     }
 
+    /**
+     * Sin dato de laboratorio no se asume deficiencia (mismo criterio que Zn y Mn).
+     */
     private function needsMicronutrient(mixed $value, float $critical): bool
     {
         if ($value === null) {
-            return true;
+            return false;
         }
 
         return (float) $value < $critical;
+    }
+
+    /**
+     * @return 'acid'|'neutral'|'alkaline'|null  null cuando no hay dato de pH
+     */
+    private function classifyPh(mixed $ph, array $limits): ?string
+    {
+        if ($ph === null) {
+            return null;
+        }
+
+        $ph = (float) $ph;
+        if ($ph < (float) ($limits['acid_below'] ?? self::PH_LIMITS['acid_below'])) {
+            return 'acid';
+        }
+
+        if ($ph > (float) ($limits['alkaline_above'] ?? self::PH_LIMITS['alkaline_above'])) {
+            return 'alkaline';
+        }
+
+        return 'neutral';
+    }
+
+    private function formatPh(mixed $ph): string
+    {
+        return number_format((float) $ph, 1, ',', '.');
     }
 
     private function classifyPhosphorus(?float $value): string

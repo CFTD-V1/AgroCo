@@ -27,6 +27,8 @@ class FertilizerPlanController extends Controller
         $targets = $this->normalizeKeys((array) Arr::get($result, 'targets', []));
         $products = $this->normalizeKeys((array) Arr::get($result, 'products', []));
         $split = Arr::get($result, 'split', []);
+        $organicRecommendation = Arr::get($result, 'targets.organic_matter_recommendation');
+        $amendmentNotes = (array) Arr::get($result, 'targets.amendment_notes', []);
 
         $pick = function (array $source, array|string $aliases, mixed $default = 0) {
             $aliases = is_array($aliases) ? $aliases : [$aliases];
@@ -104,6 +106,8 @@ class FertilizerPlanController extends Controller
             'plan' => $resource,
             'lot'  => $soilAnalysis->lot,
             'soil' => $soilAnalysis,
+            'organicRecommendation' => $organicRecommendation,
+            'amendmentNotes' => $amendmentNotes,
         ])->output();
 
         $storage->put($relativePath, $pdf);
@@ -146,6 +150,8 @@ class FertilizerPlanController extends Controller
             'pdf_download'    => $signedUrl,
             'mail_sent'       => $mailSent,
             'plan'            => $resource,
+            'organic_matter_recommendation' => $organicRecommendation,
+            'amendment_notes' => $amendmentNotes,
             'email_pendiente' => $user && !$user->email_verified_at,
         ]);
     }
