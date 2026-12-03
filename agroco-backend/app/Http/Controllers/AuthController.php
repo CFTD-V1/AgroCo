@@ -16,8 +16,6 @@ class AuthController extends Controller
 {
     private const DEFAULT_PHONE = '0000000';
     private const DEFAULT_DOCUMENT_TYPE = 'CC';
-    private const ADMIN_LOGIN_NAME = 'admin1';
-    private const ADMIN_LOGIN_PASSWORD = '1234567890';
 
     private const IP_LOGIN_LIMIT = 10;
     private const IP_LOGIN_DECAY_SECONDS = 60;
@@ -72,70 +70,24 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request)
     {
-        $rawName = (string) $request->input('nombre_completo');
-        $rawDoc  = (string) $request->input('documento_identidad');
-        $adminAttempt = Str::lower(trim($rawName)) === Str::lower(self::ADMIN_LOGIN_NAME)
-            && $rawDoc === self::ADMIN_LOGIN_PASSWORD;
-        $data = $adminAttempt
-            ? ['nombre_completo' => $rawName, 'documento_identidad' => $rawDoc]
-            : $request->validated();
+        $data = $request->validated();
 
-        if (!$adminAttempt) {
-            $ipKey = sprintf('login:ip:%s', $request->ip());
-            if (RateLimiter::tooManyAttempts($ipKey, self::IP_LOGIN_LIMIT)) {
-                return response()->json([
-                    'message' => 'Demasiados intentos desde esta dirección IP. Intenta nuevamente más tarde.',
-                ], 429);
-            }
-
-            $docKey = sprintf('login:doc:%s', $data['documento_identidad']);
-            if (RateLimiter::tooManyAttempts($docKey, self::DOC_LOGIN_LIMIT)) {
-                return response()->json([
-                    'message' => 'El número de intentos para este documento fue excedido. Intenta en unos minutos.',
-                ], 429);
-            }
-
-            RateLimiter::hit($ipKey, self::IP_LOGIN_DECAY_SECONDS);
-            RateLimiter::hit($docKey, self::DOC_LOGIN_DECAY_SECONDS);
-        }
-
-        // Credenciales especiales de administrador (solo backend)
-        $isAdminLogin = Str::lower($data['nombre_completo']) === Str::lower(self::ADMIN_LOGIN_NAME)
-            && $data['documento_identidad'] === self::ADMIN_LOGIN_PASSWORD;
-        if ($isAdminLogin) {
-            $user = User::firstOrCreate(
-                ['username' => self::ADMIN_LOGIN_NAME],
-                [
-                    'primer_nombre'       => 'Admin',
-                    'segundo_nombre'      => null,
-                    'primer_apellido'     => 'Sistema',
-                    'segundo_apellido'    => null,
-                    'ocupacion'           => 'Administrador',
-                    'telefono'            => self::DEFAULT_PHONE,
-                    'tipo_documento'      => self::DEFAULT_DOCUMENT_TYPE,
-                    'documento_identidad' => self::ADMIN_LOGIN_PASSWORD,
-                    'password'            => Hash::make(self::ADMIN_LOGIN_PASSWORD),
-                    'email'               => null,
-                    'email_verified_at'   => null,
-                    'must_change_password'=> false,
-                    'is_admin'            => true,
-                    'normalized_full_name'=> User::normalizeNameStatic(self::ADMIN_LOGIN_NAME),
-                    'api_token'           => $this->generateUniqueUserToken(),
-                ]
-            );
-
-            $token = $user->createToken('agroco')->plainTextToken;
+        $ipKey = sprintf('login:ip:%s', $request->ip());
+        if (RateLimiter::tooManyAttempts($ipKey, self::IP_LOGIN_LIMIT)) {
             return response()->json([
-                'message'         => 'Login correcto',
-                'token'           => $token,
-                'nombre_completo' => $user->full_name ?: self::ADMIN_LOGIN_NAME,
-                'documento'       => $user->documento_mascara ?? $user->documento_identidad,
-                'email'           => $user->email,
-                'requiere_email'  => $user->email === null,
-                'must_change_password' => (bool) ($user->must_change_password ?? false),
-                'is_admin'        => true,
-            ]);
+                'message' => 'Demasiados intentos desde esta dirección IP. Intenta nuevamente más tarde.',
+            ], 429);
         }
+
+        $docKey = sprintf('login:doc:%s', $data['documento_identidad']);
+        if (RateLimiter::tooManyAttempts($docKey, self::DOC_LOGIN_LIMIT)) {
+            return response()->json([
+                'message' => 'El número de intentos para este documento fue excedido. Intenta en unos minutos.',
+            ], 429);
+        }
+
+        RateLimiter::hit($ipKey, self::IP_LOGIN_DECAY_SECONDS);
+        RateLimiter::hit($docKey, self::DOC_LOGIN_DECAY_SECONDS);
 
         /** @var User|null $user */
         $user = User::where('documento_identidad', $data['documento_identidad'])->first();
