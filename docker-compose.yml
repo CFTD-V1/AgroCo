@@ -1,0 +1,57 @@
+# AgroCo en Docker: docker compose up -d --build
+#   Frontend: http://localhost:4200   API directa: http://localhost:8010/api/v1
+name: agroco
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agroco
+      POSTGRES_USER: agroco
+      POSTGRES_PASSWORD: ${AGROCO_DB_PASSWORD:-agroco}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5434:5432"   # para conectarte con psql/DBeaver desde el PC
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agroco -d agroco"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./agroco-backend
+    # Reutiliza APP_KEY, correo, etc. del .env local; la base de datos se sobrescribe abajo
+    env_file:
+      - path: ./agroco-backend/.env
+        required: false
+    environment:
+      APP_ENV: local
+      APP_URL: http://localhost:4200
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: agroco
+      DB_USERNAME: agroco
+      DB_PASSWORD: ${AGROCO_DB_PASSWORD:-agroco}
+    volumes:
+      - backend-storage:/var/www/html/storage/app   # PDFs y avatares persisten entre reinicios
+    ports:
+      - "8010:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./agroco-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  backend-storage:
