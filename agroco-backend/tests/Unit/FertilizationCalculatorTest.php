@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\Models\SoilAnalysis;
 use App\Services\FertilizationCalculator;
 use Tests\TestCase;
@@ -16,7 +17,7 @@ class FertilizationCalculatorTest extends TestCase
         return (new FertilizationCalculator())->buildPlan($analysis);
     }
 
-    /** @test */
+    #[Test]
     public function it_does_not_recommend_micronutrients_without_lab_data(): void
     {
         $plan = $this->plan(['b_mgkg' => null, 'cu_mgkg' => null, 'fe_mgkg' => null, 'zn_mgkg' => null, 'mn_mgkg' => null]);
@@ -26,7 +27,7 @@ class FertilizationCalculatorTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function it_recommends_micronutrients_below_critical_level(): void
     {
         $plan = $this->plan(['b_mgkg' => 0.1, 'cu_mgkg' => 0.2, 'fe_mgkg' => 2]);
@@ -36,7 +37,7 @@ class FertilizationCalculatorTest extends TestCase
         $this->assertSame(166.7, $plan['products']['fe_eddha_6fe']);
     }
 
-    /** @test */
+    #[Test]
     public function it_skips_calcium_and_magnesium_amendments_without_cec(): void
     {
         $plan = $this->plan(['ca_cmol' => 3, 'mg_cmol' => 0.8, 'cec_cmol' => null]);
@@ -46,7 +47,7 @@ class FertilizationCalculatorTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function it_skips_a_cation_amendment_when_the_cation_is_missing(): void
     {
         $plan = $this->plan(['ca_cmol' => null, 'mg_cmol' => null, 'cec_cmol' => 15]);
@@ -55,7 +56,7 @@ class FertilizationCalculatorTest extends TestCase
         $this->assertSame(0.0, $plan['products']['kieserita_16mg_13s']);
     }
 
-    /** @test */
+    #[Test]
     public function it_limes_acid_soils_without_gypsum(): void
     {
         // Meta Ca = 65 % de 10 = 6,5 cmol; déficit 1,5 cmol × 400 = 600 kg Ca/ha → 1500 kg de cal
@@ -68,7 +69,7 @@ class FertilizationCalculatorTest extends TestCase
         $this->assertStringContainsString('ácido', $plan['targets']['amendment_notes'][0]);
     }
 
-    /** @test */
+    #[Test]
     public function it_prefers_dolomite_when_acid_soil_lacks_magnesium_and_caps_liming_total(): void
     {
         // CIC 15: Ca meta 9,75 (déficit 6,75 → 2700 kg Ca); Mg meta 1,5 (déficit 0,7 → 168 kg Mg)
@@ -83,7 +84,7 @@ class FertilizationCalculatorTest extends TestCase
         $this->assertCount(2, $plan['targets']['amendment_notes']);       // encalar + déficit gradual
     }
 
-    /** @test */
+    #[Test]
     public function it_uses_gypsum_and_never_lime_on_neutral_or_alkaline_soils(): void
     {
         foreach ([6.5 => 'neutral', 8.2 => 'alkaline'] as $ph => $class) {
@@ -98,7 +99,7 @@ class FertilizationCalculatorTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function it_never_limes_without_ph_data(): void
     {
         $plan = $this->plan(['ph' => null, 'ca_cmol' => 5, 'mg_cmol' => 2, 'cec_cmol' => 10]);
@@ -110,7 +111,7 @@ class FertilizationCalculatorTest extends TestCase
         $this->assertStringContainsString('Sin dato de pH', $plan['targets']['amendment_notes'][0]);
     }
 
-    /** @test */
+    #[Test]
     public function it_adds_no_amendment_notes_when_calcium_and_magnesium_are_adequate(): void
     {
         $plan = $this->plan(['ph' => 6.0, 'ca_cmol' => 8, 'mg_cmol' => 2, 'cec_cmol' => 10]);
@@ -118,7 +119,7 @@ class FertilizationCalculatorTest extends TestCase
         $this->assertSame([], $plan['targets']['amendment_notes']);
     }
 
-    /** @test */
+    #[Test]
     public function it_returns_organic_matter_recommendation_from_mo_percent(): void
     {
         $low = $this->plan(['mo_percent' => 1.8]);

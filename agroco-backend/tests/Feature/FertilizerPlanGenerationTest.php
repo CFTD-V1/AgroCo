@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\Models\Lot;
 use App\Models\SoilAnalysis;
 use App\Models\User;
@@ -16,7 +17,7 @@ class FertilizerPlanGenerationTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function it_generates_a_plan_with_signed_download_link(): void
     {
         Mail::fake();

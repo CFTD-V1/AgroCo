@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -11,7 +12,7 @@ class AdminAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function the_old_hardcoded_admin_credentials_no_longer_work(): void
     {
         $response = $this->postJson('/api/v1/login', [
@@ -24,7 +25,7 @@ class AdminAccessTest extends TestCase
         $this->assertDatabaseMissing('users', ['is_admin' => true]);
     }
 
-    /** @test */
+    #[Test]
     public function the_admin_command_grants_and_revokes_admin_role(): void
     {
         $user = User::factory()->create(['documento_identidad' => '76543219', 'is_admin' => false]);
@@ -41,13 +42,13 @@ class AdminAccessTest extends TestCase
         $this->assertSame(0, $user->tokens()->count());
     }
 
-    /** @test */
+    #[Test]
     public function the_admin_command_fails_for_unknown_documents(): void
     {
         $this->artisan('agroco:admin', ['documento' => '99999999'])->assertFailed();
     }
 
-    /** @test */
+    #[Test]
     public function non_admin_users_cannot_access_admin_routes(): void
     {
         Sanctum::actingAs(User::factory()->create(['is_admin' => false]));

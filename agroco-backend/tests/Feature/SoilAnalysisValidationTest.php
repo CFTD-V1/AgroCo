@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\Models\Lot;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,7 +13,7 @@ class SoilAnalysisValidationTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function it_rejects_soil_analysis_with_values_out_of_range(): void
     {
         $user = User::factory()->create();
@@ -29,7 +30,7 @@ class SoilAnalysisValidationTest extends TestCase
         $response->assertJsonValidationErrors('p_mgkg');
     }
 
-    /** @test */
+    #[Test]
     public function it_persists_physicochemical_properties(): void
     {
         $user = User::factory()->create();
@@ -61,7 +62,7 @@ class SoilAnalysisValidationTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function it_rejects_physicochemical_values_out_of_range(): void
     {
         $user = User::factory()->create();
@@ -79,7 +80,7 @@ class SoilAnalysisValidationTest extends TestCase
         $response->assertJsonValidationErrors(['ph', 'cec_cmol']);
     }
 
-    /** @test */
+    #[Test]
     public function it_limits_the_number_of_analyses_per_lot(): void
     {
         $user = User::factory()->create();

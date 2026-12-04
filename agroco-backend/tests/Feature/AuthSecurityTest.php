@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +14,7 @@ class AuthSecurityTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function it_registers_users_with_strict_full_name_validation(): void
     {
         $response = $this->postJson('/api/v1/register', [
@@ -38,7 +39,7 @@ class AuthSecurityTest extends TestCase
         $this->assertTrue(Hash::check('654321987', $user?->password));
     }
 
-    /** @test */
+    #[Test]
     public function it_rejects_registration_without_two_last_names(): void
     {
         $response = $this->postJson('/api/v1/register', [
@@ -51,7 +52,7 @@ class AuthSecurityTest extends TestCase
         $response->assertJsonValidationErrors('nombre_completo');
     }
 
-    /** @test */
+    #[Test]
     public function it_locks_the_account_after_consecutive_failed_logins(): void
     {
         $user = User::factory()->create([
@@ -87,7 +88,7 @@ class AuthSecurityTest extends TestCase
         $response->assertStatus(423);
     }
 
-    /** @test */
+    #[Test]
     public function it_allows_authenticated_users_to_change_their_password(): void
     {
         $user = User::factory()->create([
