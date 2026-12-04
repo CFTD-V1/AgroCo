@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Component({
     selector: 'app-register-page',
-    imports: [CommonModule, FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink],
     template: `
     <section class="auth-background">
       <header class="auth-header" style="background-image:url('assets/farm-lifestyle-digital-art.jpg'); background-size:cover; background-position:center;">
@@ -14,7 +14,7 @@ import { AuthService } from '../services/auth.service';
           <div class="auth-brand">AgroCo</div>
         </div>
       </header>
-
+    
       <div class="auth-card auth-panel">
         <h2 class="panel-title">Crear cuenta</h2>
         <form class="auth-form" (ngSubmit)="onSubmit()" novalidate>
@@ -24,12 +24,14 @@ import { AuthService } from '../services/auth.service';
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4.2 3.8-7 8-7s8 2.8 8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </span>
               <input class="auth-input" [(ngModel)]="nombre" name="nombre" #nameCtrl="ngModel"
-                     placeholder="Ej: Ana Maria Torres" required autocomplete="name" spellcheck="false" autocapitalize="words"
-                     [attr.aria-invalid]="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)" />
+                placeholder="Ej: Ana Maria Torres" required autocomplete="name" spellcheck="false" autocapitalize="words"
+                [attr.aria-invalid]="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)" />
             </div>
-            <small class="field-error" *ngIf="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)">Ingresa tu nombre completo.</small>
+            @if (nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)) {
+              <small class="field-error">Ingresa tu nombre completo.</small>
+            }
           </label>
-
+    
           <label>Ocupacion
             <div class="auth-input-row">
               <span class="ico" aria-hidden="true">
@@ -38,22 +40,24 @@ import { AuthService } from '../services/auth.service';
               <input class="auth-input" [(ngModel)]="ocupacion" name="ocupacion" #occCtrl="ngModel" placeholder="Ej: Agricultor" />
             </div>
           </label>
-
+    
           <label>Documento de identidad
             <div class="auth-input-row">
               <span class="ico" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="7" width="18" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M6 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </span>
               <input class="auth-input" [(ngModel)]="documento" name="documento" #docCtrl="ngModel"
-                     type="tel"
-                     placeholder="Ej: 987654321" required inputmode="numeric" enterkeyhint="done"
-                     minlength="6" maxlength="15" autocomplete="off"
-                     (input)="onDocumentoInput($event)"
-                     [attr.aria-invalid]="(!docValid) && (docCtrl.dirty || docCtrl.touched)" />
+                type="tel"
+                placeholder="Ej: 987654321" required inputmode="numeric" enterkeyhint="done"
+                minlength="6" maxlength="15" autocomplete="off"
+                (input)="onDocumentoInput($event)"
+                [attr.aria-invalid]="(!docValid) && (docCtrl.dirty || docCtrl.touched)" />
             </div>
-            <small class="field-error" *ngIf="(!docValid) && (docCtrl.dirty || docCtrl.touched)">Documento inv&aacute;lido: usa entre 6 y 15 d&iacute;gitos (solo n&uacute;meros).</small>
+            @if ((!docValid) && (docCtrl.dirty || docCtrl.touched)) {
+              <small class="field-error">Documento inv&aacute;lido: usa entre 6 y 15 d&iacute;gitos (solo n&uacute;meros).</small>
+            }
           </label>
-
+    
           <label>Email (opcional)
             <div class="auth-input-row">
               <span class="ico" aria-hidden="true">
@@ -61,10 +65,14 @@ import { AuthService } from '../services/auth.service';
               </span>
               <input class="auth-input" [(ngModel)]="email" name="email" #emailCtrl="ngModel" type="email" autocomplete="email" placeholder="Para enviarte el plan en PDF" />
             </div>
-            <small class="field-error" *ngIf="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)">Ingresa un correo valido.</small>
+            @if (emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)) {
+              <small class="field-error">Ingresa un correo valido.</small>
+            }
           </label>
-
-          <div *ngIf="error" class="auth-error" aria-live="polite">{{ error }}</div>
+    
+          @if (error) {
+            <div class="auth-error" aria-live="polite">{{ error }}</div>
+          }
           <button class="auth-big-cta" type="submit" [disabled]="auth.loading() || nameCtrl.invalid || !docValid || emailCtrl.invalid">Crear cuenta</button>
           <div class="auth-footer">
             &iquest;Ya tienes cuenta?
@@ -73,7 +81,7 @@ import { AuthService } from '../services/auth.service';
         </form>
       </div>
     </section>
-  `,
+    `,
     styles: [`
     .auth-header{ display:grid; place-items:center; }
     .auth-header .auth-header__inner{ width:100%; max-width:none; padding:28px; text-align:center; color:#fff; }

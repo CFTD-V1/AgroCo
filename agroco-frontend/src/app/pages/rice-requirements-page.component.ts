@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ApiService } from '../services/api.service';
 
 type RiceTargets = {
@@ -16,7 +16,7 @@ type Req = { targets: { rice: RiceTargets } };
 
 @Component({
     selector: 'app-rice-requirements-page',
-    imports: [CommonModule],
+    imports: [],
     styles: [`
     .hero-shell{
       margin: -10px -18px 0;
@@ -219,10 +219,12 @@ type Req = { targets: { rice: RiceTargets } };
         <img src="assets/organic-hero.svg" alt="Guía nutricional" />
       </div>
     </section>
-
-    <div *ngIf="error()" class="empty-state" style="margin-top:20px">{{ error() }}</div>
-
-    <ng-container *ngIf="rice() as r">
+    
+    @if (error()) {
+      <div class="empty-state" style="margin-top:20px">{{ error() }}</div>
+    }
+    
+    @if (rice(); as r) {
       <section class="nutri-accordion">
         <!-- Macronutrientes -->
         <article class="accordion-card" [class.open]="openSection() === 'macro'">
@@ -238,40 +240,41 @@ type Req = { targets: { rice: RiceTargets } };
               </svg>
             </div>
           </button>
-          <div class="accordion-body" *ngIf="openSection() === 'macro'">
-            <div class="nutri-list">
-              <div class="nutri-item is-n">
-                <div class="nutri-icon" aria-hidden="true">N</div>
-                <div class="nutri-content">
-                  <div class="nutri-label">Nitrógeno (N)</div>
-                  <div class="nutri-value">{{ r.N }}<span class="nutri-unit">kg/ha</span></div>
+          @if (openSection() === 'macro') {
+            <div class="accordion-body">
+              <div class="nutri-list">
+                <div class="nutri-item is-n">
+                  <div class="nutri-icon" aria-hidden="true">N</div>
+                  <div class="nutri-content">
+                    <div class="nutri-label">Nitrógeno (N)</div>
+                    <div class="nutri-value">{{ r.N }}<span class="nutri-unit">kg/ha</span></div>
+                  </div>
                 </div>
-              </div>
-              <div class="nutri-item is-p">
-                <div class="nutri-icon" aria-hidden="true">P</div>
-                <div class="nutri-content">
-                  <div class="nutri-label">Fósforo (P₂O₅)</div>
-                  <div class="nutri-value">{{ r.P2O5 }}<span class="nutri-unit">kg/ha</span></div>
+                <div class="nutri-item is-p">
+                  <div class="nutri-icon" aria-hidden="true">P</div>
+                  <div class="nutri-content">
+                    <div class="nutri-label">Fósforo (P₂O₅)</div>
+                    <div class="nutri-value">{{ r.P2O5 }}<span class="nutri-unit">kg/ha</span></div>
+                  </div>
                 </div>
-              </div>
-              <div class="nutri-item is-k">
-                <div class="nutri-icon" aria-hidden="true">K</div>
-                <div class="nutri-content">
-                  <div class="nutri-label">Potasio (K₂O)</div>
-                  <div class="nutri-value">{{ r.K2O }}<span class="nutri-unit">kg/ha</span></div>
+                <div class="nutri-item is-k">
+                  <div class="nutri-icon" aria-hidden="true">K</div>
+                  <div class="nutri-content">
+                    <div class="nutri-label">Potasio (K₂O)</div>
+                    <div class="nutri-value">{{ r.K2O }}<span class="nutri-unit">kg/ha</span></div>
+                  </div>
                 </div>
-              </div>
-              <div class="nutri-item is-s">
-                <div class="nutri-icon" aria-hidden="true">S</div>
-                <div class="nutri-content">
-                  <div class="nutri-label">Azufre (S)</div>
-                  <div class="nutri-value">{{ r.S }}<span class="nutri-unit">kg/ha</span></div>
+                <div class="nutri-item is-s">
+                  <div class="nutri-icon" aria-hidden="true">S</div>
+                  <div class="nutri-content">
+                    <div class="nutri-label">Azufre (S)</div>
+                    <div class="nutri-value">{{ r.S }}<span class="nutri-unit">kg/ha</span></div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          }
         </article>
-
         <!-- Saturación de bases -->
         <article class="accordion-card" [class.open]="openSection() === 'bases'">
           <button class="accordion-header" type="button" (click)="toggle('bases')">
@@ -286,19 +289,22 @@ type Req = { targets: { rice: RiceTargets } };
               </svg>
             </div>
           </button>
-          <div class="accordion-body" *ngIf="openSection() === 'bases'">
-            <div class="nutri-list nutri-list--compact">
-              <div *ngFor="let k of keys(r.sat)" class="nutri-item mini">
-                <div class="nutri-icon" aria-hidden="true">{{ k }}</div>
-                <div class="nutri-content">
-                  <div class="nutri-label">{{ k }}</div>
-                  <div class="nutri-value">{{ r.sat[k] }}<span class="nutri-unit">%</span></div>
-                </div>
+          @if (openSection() === 'bases') {
+            <div class="accordion-body">
+              <div class="nutri-list nutri-list--compact">
+                @for (k of keys(r.sat); track k) {
+                  <div class="nutri-item mini">
+                    <div class="nutri-icon" aria-hidden="true">{{ k }}</div>
+                    <div class="nutri-content">
+                      <div class="nutri-label">{{ k }}</div>
+                      <div class="nutri-value">{{ r.sat[k] }}<span class="nutri-unit">%</span></div>
+                    </div>
+                  </div>
+                }
               </div>
             </div>
-          </div>
+          }
         </article>
-
         <!-- Micronutrientes: niveles críticos -->
         <article class="accordion-card" [class.open]="openSection() === 'criticos'">
           <button class="accordion-header" type="button" (click)="toggle('criticos')">
@@ -313,19 +319,22 @@ type Req = { targets: { rice: RiceTargets } };
               </svg>
             </div>
           </button>
-          <div class="accordion-body" *ngIf="openSection() === 'criticos'">
-            <div class="nutri-list">
-              <div *ngFor="let k of keys(r.criticals)" class="nutri-item micro">
-                <div class="nutri-icon" aria-hidden="true">{{ k }}</div>
-                <div class="nutri-content">
-                  <div class="nutri-label">{{ k }}</div>
-                  <div class="nutri-value">{{ r.criticals[k] }}<span class="nutri-unit">mg/kg</span></div>
-                </div>
+          @if (openSection() === 'criticos') {
+            <div class="accordion-body">
+              <div class="nutri-list">
+                @for (k of keys(r.criticals); track k) {
+                  <div class="nutri-item micro">
+                    <div class="nutri-icon" aria-hidden="true">{{ k }}</div>
+                    <div class="nutri-content">
+                      <div class="nutri-label">{{ k }}</div>
+                      <div class="nutri-value">{{ r.criticals[k] }}<span class="nutri-unit">mg/kg</span></div>
+                    </div>
+                  </div>
+                }
               </div>
             </div>
-          </div>
+          }
         </article>
-
         <!-- Dosis sugeridas -->
         <article class="accordion-card" [class.open]="openSection() === 'dosis'">
           <button class="accordion-header" type="button" (click)="toggle('dosis')">
@@ -340,21 +349,25 @@ type Req = { targets: { rice: RiceTargets } };
               </svg>
             </div>
           </button>
-          <div class="accordion-body" *ngIf="openSection() === 'dosis'">
-            <div class="nutri-list">
-              <div *ngFor="let k of keys(r.micros_dose_kg_ha)" class="nutri-item micro">
-                <div class="nutri-icon" aria-hidden="true">{{ short(k) }}</div>
-                <div class="nutri-content">
-                  <div class="nutri-label">{{ formatLabel(k) }}</div>
-                  <div class="nutri-value">{{ r.micros_dose_kg_ha[k] }}<span class="nutri-unit">kg/ha</span></div>
-                </div>
+          @if (openSection() === 'dosis') {
+            <div class="accordion-body">
+              <div class="nutri-list">
+                @for (k of keys(r.micros_dose_kg_ha); track k) {
+                  <div class="nutri-item micro">
+                    <div class="nutri-icon" aria-hidden="true">{{ short(k) }}</div>
+                    <div class="nutri-content">
+                      <div class="nutri-label">{{ formatLabel(k) }}</div>
+                      <div class="nutri-value">{{ r.micros_dose_kg_ha[k] }}<span class="nutri-unit">kg/ha</span></div>
+                    </div>
+                  </div>
+                }
               </div>
             </div>
-          </div>
+          }
         </article>
       </section>
-    </ng-container>
-  `
+    }
+    `
 })
 export class RiceRequirementsPageComponent implements OnInit {
   data = signal<Req | null>(null);

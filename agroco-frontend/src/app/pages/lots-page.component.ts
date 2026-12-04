@@ -414,7 +414,7 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
           </div>
         </div>
       </section>
-
+    
       <details class="acc-card" id="create-lot-accordion">
         <summary class="acc-hero-lot">
           <div class="acc-hero-center">
@@ -432,7 +432,7 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
                   name="name"
                   placeholder="Ej: Lote La Esperanza"
                   required
-                />
+                  />
               </div>
               <div class="col">
                 <label>Área</label>
@@ -445,19 +445,19 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
                     name="area"
                     [placeholder]="form.area_unit === 'm2' ? 'Ej: 2500' : 'Ej: 12.5'"
                     required
-                  />
+                    />
                   <select
                     class="input-inner select"
                     [(ngModel)]="form.area_unit"
                     name="area_unit"
-                  >
+                    >
                     <option value="ha">ha</option>
                     <option value="m2">m²</option>
                   </select>
                 </div>
               </div>
             </div>
-
+    
             <div class="row">
               <div class="col">
                 <label>Departamento</label>
@@ -466,11 +466,13 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
                   name="dept"
                   [(ngModel)]="form.dept"
                   (ngModelChange)="onDeptChange($event)"
-                >
+                  >
                   <option value="">Selecciona un departamento</option>
-                  <option *ngFor="let d of departments" [value]="d">
-                    {{ d }}
-                  </option>
+                  @for (d of departments; track d) {
+                    <option [value]="d">
+                      {{ d }}
+                    </option>
+                  }
                 </select>
               </div>
               <div class="col">
@@ -481,15 +483,17 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
                   [disabled]="!form.dept"
                   [(ngModel)]="form.muni"
                   (ngModelChange)="onMuniChange($event)"
-                >
+                  >
                   <option value="">Selecciona un municipio</option>
-                  <option *ngFor="let m of municipalities" [value]="m">
-                    {{ m }}
-                  </option>
+                  @for (m of municipalities; track m) {
+                    <option [value]="m">
+                      {{ m }}
+                    </option>
+                  }
                 </select>
               </div>
             </div>
-
+    
             <div class="row">
               <div class="col">
                 <label>Vereda (opcional)</label>
@@ -498,7 +502,7 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
                   [(ngModel)]="form.vereda"
                   name="vereda"
                   placeholder="Ej: La Esperanza"
-                />
+                  />
               </div>
               <div class="col">
                 <label>Fecha de siembra (opcional)</label>
@@ -508,20 +512,24 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
                   [(ngModel)]="form.sowing_date"
                   name="sowing"
                   [max]="todayDate"
-                />
+                  />
               </div>
             </div>
-
-            <div *ngIf="error()" class="form-error">{{ error() }}</div>
-
+    
+            @if (error()) {
+              <div class="form-error">{{ error() }}</div>
+            }
+    
             <div class="row" style="justify-content:flex-start">
               <button class="btn" [disabled]="loading()" type="submit">Guardar lote</button>
-              <button *ngIf="editing()" class="btn btn-secondary" type="button" (click)="cancel()">Cancelar</button>
+              @if (editing()) {
+                <button class="btn btn-secondary" type="button" (click)="cancel()">Cancelar</button>
+              }
             </div>
           </form>
         </div>
       </details>
-
+    
       <details class="acc-card" id="lots-list-accordion">
         <summary class="acc-hero-lot-list">
           <div class="acc-hero-center">
@@ -529,55 +537,64 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
           </div>
         </summary>
         <div class="acc-content">
-          <ng-container *ngIf="lots().length; else empty">
+          @if (lots().length) {
             <div class="lot-list">
-              <div class="lot-item" *ngFor="let l of lots()">
-                <div class="lot-info">
-                  <div class="lot-name">{{ l.nombre | titlecase }}</div>
-                  <div class="lot-meta">{{ l.area_ha }} ha - {{ l.cultivo | titlecase }}</div>
-                  <div class="lot-location" *ngIf="l.ubicacion as loc">
-                    {{ loc.dept }}<span *ngIf="loc.muni">, {{ loc.muni }}</span
-                    ><span *ngIf="loc.vereda"> - {{ loc.vereda }}</span>
+              @for (l of lots(); track l) {
+                <div class="lot-item">
+                  <div class="lot-info">
+                    <div class="lot-name">{{ l.nombre | titlecase }}</div>
+                    <div class="lot-meta">{{ l.area_ha }} ha - {{ l.cultivo | titlecase }}</div>
+                    @if (l.ubicacion; as loc) {
+                      <div class="lot-location">
+                        {{ loc.dept }}@if (loc.muni) {
+                        <span>, {{ loc.muni }}</span
+                          >
+                          }@if (loc.vereda) {
+                          <span> - {{ loc.vereda }}</span>
+                        }
+                      </div>
+                    }
+                    @if (l.fecha_siembra) {
+                      <div class="lot-sowing">
+                        Siembra: {{ l.fecha_siembra }}
+                      </div>
+                    }
+                    <span class="pill-tag">Análisis vinculados: {{ l.analisis_suelo_total || 0 }}</span>
                   </div>
-                  <div class="lot-sowing" *ngIf="l.fecha_siembra">
-                    Siembra: {{ l.fecha_siembra }}
+                  <div class="lot-actions">
+                    <button class="icon-btn" type="button" title="Editar" (click)="onEdit(l)">
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
+                          fill="currentColor"
+                          />
+                      </svg>
+                    </button>
+                    <button class="icon-btn danger" type="button" title="Eliminar" (click)="onDelete(l)">
+                      <svg viewBox="0 0 24 24">
+                        <path
+                          d="M6 7h12M9 7V5h6v2m-8 2v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          />
+                      </svg>
+                    </button>
                   </div>
-                  <span class="pill-tag">Análisis vinculados: {{ l.analisis_suelo_total || 0 }}</span>
                 </div>
-                <div class="lot-actions">
-                  <button class="icon-btn" type="button" title="Editar" (click)="onEdit(l)">
-                    <svg viewBox="0 0 24 24">
-                      <path
-                        d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
-                        fill="currentColor"
-                      />
-                    </svg>
-                  </button>
-                  <button class="icon-btn danger" type="button" title="Eliminar" (click)="onDelete(l)">
-                    <svg viewBox="0 0 24 24">
-                      <path
-                        d="M6 7h12M9 7V5h6v2m-8 2v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              </div>
+              }
             </div>
-          </ng-container>
+          } @else {
+            <div class="empty-state container">
+              Aun no tienes lotes. Registra el primero para comenzar a gestionar tu campo.
+            </div>
+          }
         </div>
       </details>
     </div>
-
-    <ng-template #empty>
-      <div class="empty-state container">
-        Aun no tienes lotes. Registra el primero para comenzar a gestionar tu campo.
-      </div>
-    </ng-template>
-  `
+    
+    `
 })
 export class LotsPageComponent implements OnInit {
   lots = signal<Lot[]>([]);

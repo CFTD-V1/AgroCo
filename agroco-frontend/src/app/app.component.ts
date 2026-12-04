@@ -1,6 +1,6 @@
 ﻿import { Component } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { AnimatedBackgroundComponent } from './components/animated-background.component';
 import { ChatWidgetComponent } from './components/chat-widget.component';
 import { ToastContainerComponent } from './components/toast-container.component';
@@ -10,7 +10,7 @@ import { filter } from 'rxjs/operators';
 
 @Component({
     selector: 'app-root',
-    imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AnimatedBackgroundComponent, ChatWidgetComponent, ToastContainerComponent, TopbarChipComponent],
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, AnimatedBackgroundComponent, ChatWidgetComponent, ToastContainerComponent, TopbarChipComponent],
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss'
 })

@@ -11,37 +11,36 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
     selector: 'app-dashboard-page',
     imports: [CommonModule, RouterLink],
     template: `
-    <ng-container *ngIf="auth.user(); else guest">
+    @if (auth.user()) {
       <div class="dash-stack">
         <!-- Hero principal -->
         <section class="hero-shell hero-dashboard-art" [style.background-image]="'url(assets/223074-P1OEKE-223.jpg)'">
           <div class="hero-copy">
             <span class="greeting-pill">Hola {{ firstName() }}, listo para sembrar</span>
             <h1 class="hero-title">Planifica tu campo de arroz con una vista serena.</h1>
-
-            <div class="hero-stat-row" *ngIf="!loading(); else statsSkeleton">
-              <div class="hero-stat">
-                <div class="hero-stat__label">Lotes activos</div>
-                <div class="hero-stat__value">{{ lots().length }}</div>
+            @if (!loading()) {
+              <div class="hero-stat-row">
+                <div class="hero-stat">
+                  <div class="hero-stat__label">Lotes activos</div>
+                  <div class="hero-stat__value">{{ lots().length }}</div>
+                </div>
+                <div class="hero-stat">
+                  <div class="hero-stat__label">Análisis</div>
+                  <div class="hero-stat__value">{{ totalAnalyses() }}</div>
+                </div>
               </div>
-              <div class="hero-stat">
-                <div class="hero-stat__label">Análisis</div>
-                <div class="hero-stat__value">{{ totalAnalyses() }}</div>
-              </div>
-            </div>
-            <ng-template #statsSkeleton>
+            } @else {
               <div class="hero-stat-row">
                 <div class="hero-stat skeleton" style="width:140px;height:88px"></div>
                 <div class="hero-stat skeleton" style="width:140px;height:88px"></div>
               </div>
-            </ng-template>
+            }
             <div class="hero-actions">
               <a class="btn-hero btn-orange" routerLink="/lots">Crear nuevo lote</a>
               <a class="btn-hero btn-green" routerLink="/analyses">Registrar análisis</a>
             </div>
           </div>
         </section>
-
         <!-- Desplegable: Funciones -->
         <section class="qa-section">
           <div class="qa-strip" (click)="toggleFunciones()" (keydown.enter)="toggleFunciones()" tabindex="0" role="button" [attr.aria-expanded]="funcionesOpen()">
@@ -54,21 +53,22 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
             <div class="qa-title">Funciones</div>
             <div class="qa-arrow" [class.open]="funcionesOpen()"></div>
           </div>
-          <div class="qa-panel" *ngIf="funcionesOpen()">
-            <div class="qa-grid">
-              <a class="qa-item qa-bg-lotes" routerLink="/lots">
-                <div class="qa-item__title">Mapea lotes</div>
-              </a>
-              <a class="qa-item qa-bg-analisis" routerLink="/analyses">
-                <div class="qa-item__title">Analiza el suelo</div>
-              </a>
-              <a class="qa-item qa-bg-reco" routerLink="/rice">
-                <div class="qa-item__title">Recibe recomendaciones</div>
-              </a>
+          @if (funcionesOpen()) {
+            <div class="qa-panel">
+              <div class="qa-grid">
+                <a class="qa-item qa-bg-lotes" routerLink="/lots">
+                  <div class="qa-item__title">Mapea lotes</div>
+                </a>
+                <a class="qa-item qa-bg-analisis" routerLink="/analyses">
+                  <div class="qa-item__title">Analiza el suelo</div>
+                </a>
+                <a class="qa-item qa-bg-reco" routerLink="/rice">
+                  <div class="qa-item__title">Recibe recomendaciones</div>
+                </a>
+              </div>
             </div>
-          </div>
+          }
         </section>
-
         <!-- Card con precio del arroz -->
         <section class="rice-section">
           <div class="rice-card" [class.up]="priceChange() >= 0" [class.down]="priceChange() < 0">
@@ -111,9 +111,7 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
           </div>
         </section>
       </div>
-    </ng-container>
-
-        <ng-template #guest>
+    } @else {
       <div class="dash-stack guest-safe">
         <section class="guest-restore">
           <a class="guest-card" routerLink="/login">
@@ -123,7 +121,6 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
             </div>
             <div class="guest-card__art art-lotes" aria-hidden="true"></div>
           </a>
-
           <a class="guest-card" routerLink="/login">
             <div class="guest-card__content">
               <h3 class="guest-card__title">Analiza el suelo</h3>
@@ -131,7 +128,6 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
             </div>
             <div class="guest-card__art art-analisis" aria-hidden="true"></div>
           </a>
-
           <a class="guest-card" routerLink="/login">
             <div class="guest-card__content">
               <h3 class="guest-card__title">Recibe recomendaciones</h3>
@@ -139,7 +135,6 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
             </div>
             <div class="guest-card__art art-reco" aria-hidden="true"></div>
           </a>
-
           <section class="guest-hero-cta">
             <div class="guest-hero__overlay"></div>
             <div class="guest-hero__copy">
@@ -153,8 +148,9 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
           </section>
         </section>
       </div>
-    </ng-template>
-  `,
+    }
+    
+    `,
     styles: [`
       .hero-shell{ position:relative; background-size:cover; background-position:center; border-radius:0; overflow:hidden; box-shadow:0 18px 44px rgba(21,62,41,0.22); padding:28px 24px; min-height:460px; margin:-44px -22px 20px; display:flex; align-items:center; justify-content:center }
     .hero-shell::before{ content:''; position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.45)); }

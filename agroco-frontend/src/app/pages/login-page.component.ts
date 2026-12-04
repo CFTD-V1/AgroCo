@@ -1,12 +1,12 @@
 ﻿﻿import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Component({
     selector: 'app-login-page',
-    imports: [CommonModule, FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink],
     template: `
     <section class="auth-background">
       <header class="auth-header" style="background-image:url('assets/farm-lifestyle-digital-art.jpg'); background-size:cover; background-position:center;">
@@ -14,7 +14,7 @@ import { AuthService } from '../services/auth.service';
           <div class="auth-brand">AgroCo</div>
         </div>
       </header>
-
+    
       <div class="auth-card auth-panel">
         <h2 class="panel-title">Inicio de sesi&oacute;n</h2>
         <form class="auth-form" (ngSubmit)="onSubmit()" novalidate>
@@ -24,26 +24,32 @@ import { AuthService } from '../services/auth.service';
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4.2 3.8-7 8-7s8 2.8 8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </span>
               <input class="auth-input" [(ngModel)]="nombre" name="nombre" #nameCtrl="ngModel"
-                     placeholder="Ej: Juan Carlos Perez Gomez" required autocomplete="name" autofocus
-                     spellcheck="false" autocapitalize="words"
-                     [attr.aria-invalid]="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)" />
+                placeholder="Ej: Juan Carlos Perez Gomez" required autocomplete="name" autofocus
+                spellcheck="false" autocapitalize="words"
+                [attr.aria-invalid]="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)" />
             </div>
-            <small class="field-error" *ngIf="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)">Ingresa tu nombre completo.</small>
+            @if (nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)) {
+              <small class="field-error">Ingresa tu nombre completo.</small>
+            }
           </label>
-
+    
           <label>Documento de identidad
             <div class="auth-input-row">
               <span class="ico" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="7" width="18" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M6 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </span>
               <input class="auth-input" [(ngModel)]="documento" name="documento" #docCtrl="ngModel"
-                     placeholder="Ej: 1234567890" required inputmode="numeric" pattern="^[0-9]{6,12}$" maxlength="12" autocomplete="off"
-                     [attr.aria-invalid]="docCtrl.invalid && (docCtrl.dirty || docCtrl.touched)" />
+                placeholder="Ej: 1234567890" required inputmode="numeric" pattern="^[0-9]{6,12}$" maxlength="12" autocomplete="off"
+                [attr.aria-invalid]="docCtrl.invalid && (docCtrl.dirty || docCtrl.touched)" />
             </div>
-            <small class="field-error" *ngIf="docCtrl.invalid && (docCtrl.dirty || docCtrl.touched)">Documento invalido: usa entre 6 y 12 digitos.</small>
+            @if (docCtrl.invalid && (docCtrl.dirty || docCtrl.touched)) {
+              <small class="field-error">Documento invalido: usa entre 6 y 12 digitos.</small>
+            }
           </label>
-
-          <div *ngIf="error" class="auth-error" aria-live="polite">{{ error }}</div>
+    
+          @if (error) {
+            <div class="auth-error" aria-live="polite">{{ error }}</div>
+          }
           <button class="auth-big-cta" type="submit" [disabled]="auth.loading() || nameCtrl.invalid || docCtrl.invalid">Entrar</button>
           <div class="auth-footer">
             &iquest;No tienes cuenta?
@@ -75,7 +81,7 @@ import { AuthService } from '../services/auth.service';
         <p class="hl-tagline">Planea, analiza y optimiza tus cultivos.</p>
       </section>
     </section>
-  `,
+    `,
     styles: [`
     /* Centra y hace grande la marca en el header */
     .auth-header{ display:grid; place-items:center; }

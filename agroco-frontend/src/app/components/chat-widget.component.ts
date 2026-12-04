@@ -17,79 +17,92 @@ type ChatHistoryItem = { role: string; message: string; created_at?: string };
     selector: 'app-chat-widget',
     imports: [CommonModule, FormsModule],
     template: `
-    <div
-      *ngIf="open()"
-      class="chat-panel"
-      style="height: 420px; max-height: calc(100vh - 140px);"
-      #panel
-      [ngClass]="position()"
-      role="dialog"
-      aria-label="Asistente Virtual Agro"
-      aria-modal="true"
-      tabindex="-1"
-      (keydown)="onPanelKeydown($event)"
-    >
-      <div class="chat-header chat-header--agro">
-        <button type="button" class="chat-close" (click)="closePanel()" aria-label="Minimizar chat">
-          <span aria-hidden="true">&times;</span>
-        </button>
-        <div class="chat-header-title">Asistente Virtual Agro</div>
-        <div class="chat-brand" aria-hidden="true">
-          <img src="assets/GranoDeArrozSaludando.png" alt="" width="28" height="28" />
-        </div>
-      </div>
-
-      <div class="chat-body" #body aria-live="polite">
-        <div *ngFor="let m of messages()" class="msg-row" [ngClass]="m.role">
-          <img class="avatar" *ngIf="m.role === 'bot'" [src]="'assets/GranoDeArrozSaludando.png'" alt="" />
-          <div class="msg" [ngClass]="m.role">
-            <span class="msg-text">{{ m.text }}</span>
-            <small class="msg-meta">
-              <span *ngIf="m.timestamp" class="msg-time">{{ m.timestamp | date:'shortTime' }}</span>
-              <span *ngIf="m.role === 'user'" class="checks" [ngClass]="m.status" aria-hidden="true">
-                <svg class="check one" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M2.5 8.5l3 3 8-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <svg class="check two" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M1.5 8.5l3 3 8-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </small>
+    @if (open()) {
+      <div
+        class="chat-panel"
+        style="height: 420px; max-height: calc(100vh - 140px);"
+        #panel
+        [ngClass]="position()"
+        role="dialog"
+        aria-label="Asistente Virtual Agro"
+        aria-modal="true"
+        tabindex="-1"
+        (keydown)="onPanelKeydown($event)"
+        >
+        <div class="chat-header chat-header--agro">
+          <button type="button" class="chat-close" (click)="closePanel()" aria-label="Minimizar chat">
+            <span aria-hidden="true">&times;</span>
+          </button>
+          <div class="chat-header-title">Asistente Virtual Agro</div>
+          <div class="chat-brand" aria-hidden="true">
+            <img src="assets/GranoDeArrozSaludando.png" alt="" width="28" height="28" />
           </div>
         </div>
-        <div *ngIf="busy()" class="msg bot typing">Escribiendo...</div>
-        <div class="chat-guest-hint" *ngIf="!canChat()">Inicia sesion o registrate para enviar mensajes.</div>
+        <div class="chat-body" #body aria-live="polite">
+          @for (m of messages(); track m) {
+            <div class="msg-row" [ngClass]="m.role">
+              @if (m.role === 'bot') {
+                <img class="avatar" [src]="'assets/GranoDeArrozSaludando.png'" alt="" />
+              }
+              <div class="msg" [ngClass]="m.role">
+                <span class="msg-text">{{ m.text }}</span>
+                <small class="msg-meta">
+                  @if (m.timestamp) {
+                    <span class="msg-time">{{ m.timestamp | date:'shortTime' }}</span>
+                  }
+                  @if (m.role === 'user') {
+                    <span class="checks" [ngClass]="m.status" aria-hidden="true">
+                      <svg class="check one" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2.5 8.5l3 3 8-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <svg class="check two" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1.5 8.5l3 3 8-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  }
+                </small>
+              </div>
+            </div>
+          }
+          @if (busy()) {
+            <div class="msg bot typing">Escribiendo...</div>
+          }
+          @if (!canChat()) {
+            <div class="chat-guest-hint">Inicia sesion o registrate para enviar mensajes.</div>
+          }
+        </div>
+        @if (status()) {
+          <div class="chat-status">{{ status() }}</div>
+        }
+        <div class="chat-input">
+          <input
+            #messageInput
+            class="input"
+            [(ngModel)]="input"
+            [disabled]="busy() || !canChat()"
+            [attr.aria-disabled]="busy() || !canChat() ? true : null"
+            [placeholder]="canChat() ? 'Escribe tu mensaje.' : 'Debes iniciar sesion para escribir'"
+            (keyup.enter)="send()"
+            />
+          <button class="btn" type="button" (click)="send()" [disabled]="busy() || !input.trim() || !canChat()">Enviar</button>
+        </div>
       </div>
-
-      <div class="chat-status" *ngIf="status()">{{ status() }}</div>
-
-      <div class="chat-input">
-        <input
-          #messageInput
-          class="input"
-          [(ngModel)]="input"
-          [disabled]="busy() || !canChat()"
-          [attr.aria-disabled]="busy() || !canChat() ? true : null"
-          [placeholder]="canChat() ? 'Escribe tu mensaje.' : 'Debes iniciar sesion para escribir'"
-          (keyup.enter)="send()"
-        />
-        <button class="btn" type="button" (click)="send()" [disabled]="busy() || !input.trim() || !canChat()">Enviar</button>
-      </div>
-    </div>
-
-    <button
-      *ngIf="canChat()"
-      #toggleBtn
-      class="chat-mascot-btn"
-      [ngClass]="position()"
-      aria-label="Abrir chat con Agro"
-      (click)="toggle()"
-      [attr.aria-pressed]="open()"
-      [attr.aria-expanded]="open()"
-    >
-      <img [src]="open() ? 'assets/GranoDeArroz.webp' : 'assets/GranoDeArrozCentado.webp'" alt="Agro - asistente" class="mascot-img" />
-    </button>
-  `,
+    }
+    
+    @if (canChat()) {
+      <button
+        #toggleBtn
+        class="chat-mascot-btn"
+        [ngClass]="position()"
+        aria-label="Abrir chat con Agro"
+        (click)="toggle()"
+        [attr.aria-pressed]="open()"
+        [attr.aria-expanded]="open()"
+        >
+        <img [src]="open() ? 'assets/GranoDeArroz.webp' : 'assets/GranoDeArrozCentado.webp'" alt="Agro - asistente" class="mascot-img" />
+      </button>
+    }
+    `,
     styles: [`
     .chat-panel{
       position: fixed;
