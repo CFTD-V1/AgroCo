@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, ChangeDetectionStrategy } from '@angular/core';
 
 import { ToastService } from '../services/toast.service';
 
@@ -21,6 +21,7 @@ import { ToastService } from '../services/toast.service';
       </div>
     }
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .toast-stack {
       position: fixed;

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { AuthService } from '../services/auth.service';
 
@@ -19,7 +19,7 @@ import { AuthService } from '../services/auth.service';
           }
           @if (!auth.user()?.avatar_url || imgError) {
             <span class="avatar-initials">
-              {{ initials(auth.user()?.nombre_completo) }}
+              {{ initials($safeNavigationMigration(auth.user()?.nombre_completo)) }}
             </span>
           }
         </span>
@@ -36,6 +36,7 @@ import { AuthService } from '../services/auth.service';
       </div>
     }
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .topbar-chip {
       display: inline-flex;

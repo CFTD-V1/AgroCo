@@ -1,9 +1,10 @@
-import { Component, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
     selector: 'app-animated-background',
     imports: [CommonModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="animated-bg" aria-hidden>
       @for (leaf of leaves(); track leaf) {

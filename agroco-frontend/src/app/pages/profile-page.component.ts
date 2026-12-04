@@ -1,4 +1,4 @@
-﻿import { Component } from '@angular/core';
+﻿import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
@@ -153,6 +153,7 @@ import { AuthService } from '../services/auth.service';
       font-weight: 800;
     }
   `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (auth.user()) {
       <section class="hero-shell" style="grid-template-columns: repeat(auto-fit,minmax(320px,1fr));">

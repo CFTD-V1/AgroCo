@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../services/api.service';
@@ -90,6 +90,7 @@ type Lot = { id: number; nombre: string; area_ha: number; cultivo: string; fecha
     
     </section>
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .lots-created-shell{
       padding: 12px 16px 24px;

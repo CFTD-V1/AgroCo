@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../services/api.service';
@@ -56,11 +56,11 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
             <table class="data-table">
               <thead><tr><th>Nutriente</th><th>kg/ha</th><th>Para tu lote</th></tr></thead>
               <tbody>
-                @for (entry of entries(plan()?.objetivos?.por_hectarea); track entry) {
+                @for (entry of entries($safeNavigationMigration(plan()?.objetivos?.por_hectarea)); track entry) {
                   <tr>
                     <td>{{ label(entry[0]) }}</td>
                     <td>{{ entry[1] | number:'1.0-2' }}</td>
-                    <td>{{ plan()?.objetivos?.para_tu_lote?.[entry[0]] | number:'1.0-2' }}</td>
+                    <td>{{ $safeNavigationMigration(plan()?.objetivos?.para_tu_lote?.[entry[0]]) | number:'1.0-2' }}</td>
                   </tr>
                 }
               </tbody>
@@ -75,11 +75,11 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
             <table class="data-table">
               <thead><tr><th>Fuente</th><th>kg/ha</th><th>Para tu lote</th></tr></thead>
               <tbody>
-                @for (entry of entries(plan()?.productos?.por_hectarea); track entry) {
+                @for (entry of entries($safeNavigationMigration(plan()?.productos?.por_hectarea)); track entry) {
                   <tr>
                     <td>{{ productLabel(entry[0], plan()!) }}</td>
                     <td>{{ entry[1] | number:'1.0-2' }}</td>
-                    <td>{{ plan()?.productos?.para_tu_lote?.[entry[0]] | number:'1.0-2' }}</td>
+                    <td>{{ $safeNavigationMigration(plan()?.productos?.para_tu_lote?.[entry[0]]) | number:'1.0-2' }}</td>
                   </tr>
                 }
               </tbody>
@@ -93,7 +93,7 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
           </summary>
           <div class="acc-panel">
             <div class="phase-grid">
-              @for (phase of phaseEntries(plan()?.fases?.por_hectarea); track phase) {
+              @for (phase of phaseEntries($safeNavigationMigration(plan()?.fases?.por_hectarea)); track phase) {
                 <div class="phase-card">
                   <div class="section-heading" style="font-size:16px">{{ phaseLabel(phase[0]) }}</div>
                   <table class="data-table">
@@ -103,7 +103,7 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
                         <tr>
                           <td>{{ productLabel(prod[0], plan()!) }}</td>
                           <td>{{ prod[1] | number:'1.0-2' }}</td>
-                          <td>{{ plan()?.fases?.para_tu_lote?.[phase[0]]?.[prod[0]] | number:'1.0-2' }}</td>
+                          <td>{{ $safeNavigationMigration(plan()?.fases?.para_tu_lote?.[phase[0]]?.[prod[0]]) | number:'1.0-2' }}</td>
                         </tr>
                       }
                     </tbody>
@@ -119,6 +119,7 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
     }
     
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     /* Metrics cards */
     .metrics{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:18px }

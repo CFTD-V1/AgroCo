@@ -1,4 +1,4 @@
-﻿﻿import { Component } from '@angular/core';
+﻿﻿import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -82,6 +82,7 @@ import { AuthService } from '../services/auth.service';
       </section>
     </section>
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     /* Centra y hace grande la marca en el header */
     .auth-header{ display:grid; place-items:center; }

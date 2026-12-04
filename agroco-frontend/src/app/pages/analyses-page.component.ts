@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, signal } from '@angular/core';
+﻿import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -124,7 +124,7 @@ type Analysis = { id: number; lote_id: number; meta_rendimiento_t_ha: number | n
                     <span>Ver detalles</span>
                   </a>
                   @if (a.fertilizer_plan?.pdf_download) {
-                    <a class="btn btn-secondary btn-icon" [href]="a.fertilizer_plan?.pdf_download" target="_blank" rel="noopener">
+                    <a class="btn btn-secondary btn-icon" [href]="$safeNavigationMigration(a.fertilizer_plan?.pdf_download)" target="_blank" rel="noopener">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                       <span>Descargar PDF</span>
                     </a>
@@ -204,6 +204,7 @@ type Analysis = { id: number; lote_id: number; meta_rendimiento_t_ha: number | n
     }
     
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     /* Hero card container with background image */
     .hero-shell{ position:relative; background: url('/assets/7867974.jpg') center/110% no-repeat; border:none; border-radius:22px; overflow:hidden; box-shadow:0 18px 44px rgba(21,62,41,0.22); padding:24px; min-height: 400px; display:flex; align-items:center; justify-content:center; width: 100%; margin: 6px 0 0 0 }

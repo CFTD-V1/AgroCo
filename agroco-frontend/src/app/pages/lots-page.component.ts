@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -388,6 +388,7 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
       margin:4px 0 0;
     }
   `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="lots-bg">
       <section class="lots-hero">

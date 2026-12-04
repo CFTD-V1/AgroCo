@@ -1,5 +1,5 @@
 ﻿
-import { Component, OnInit, OnDestroy, computed, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
@@ -151,6 +151,7 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
     }
     
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
       .hero-shell{ position:relative; background-size:cover; background-position:center; border-radius:0; overflow:hidden; box-shadow:0 18px 44px rgba(21,62,41,0.22); padding:28px 24px; min-height:460px; margin:-44px -22px 20px; display:flex; align-items:center; justify-content:center }
     .hero-shell::before{ content:''; position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.45)); }

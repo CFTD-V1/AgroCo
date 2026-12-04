@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminService } from '../services/admin.service';
@@ -275,7 +275,7 @@ function defaultUserForm() {
                 <tr>
                   <td>#{{ a.id }}</td>
                   <td>{{ a.lot?.name || '—' }}</td>
-                  <td>{{ formatName(a.lot?.user) }}</td>
+                  <td>{{ formatName($safeNavigationMigration(a.lot?.user)) }}</td>
                   <td>{{ formatDate(a.sampled_at) }}</td>
                   <td>
                     <span class="pill" [class.pill-admin]="!!a.plan">{{ a.plan ? 'Con plan' : 'Pendiente' }}</span>
@@ -320,7 +320,7 @@ function defaultUserForm() {
               @for (p of plans(); track p) {
                 <tr>
                   <td>#{{ p.id }}</td>
-                  <td>{{ formatName(p.soil_analysis?.lot?.user) }}</td>
+                  <td>{{ formatName($safeNavigationMigration(p.soil_analysis?.lot?.user)) }}</td>
                   <td>{{ p.soil_analysis?.lot?.name || '—' }}</td>
                   <td>{{ formatDate(p.created_at) }}</td>
                   <td>
@@ -358,6 +358,7 @@ function defaultUserForm() {
       </div>
     }
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .admin-hero { background: linear-gradient(120deg, #0f5132, #0c7c59); color:#fff; padding:24px; border-radius:20px; box-shadow:0 16px 40px rgba(12,124,89,0.35); margin-bottom:18px; }
     .hero-copy { max-width:820px; margin:0 auto; text-align:center; }

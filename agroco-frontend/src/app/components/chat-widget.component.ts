@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, ViewChild, computed, effect, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, computed, effect, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
@@ -103,6 +103,7 @@ type ChatHistoryItem = { role: string; message: string; created_at?: string };
       </button>
     }
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .chat-panel{
       position: fixed;

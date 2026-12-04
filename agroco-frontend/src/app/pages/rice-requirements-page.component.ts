@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { ApiService } from '../services/api.service';
 
@@ -205,6 +205,7 @@ type Req = { targets: { rice: RiceTargets } };
       color:#374151;
     }
   `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <section class="hero-shell">
       <div class="hero-copy">
