@@ -3,10 +3,9 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../services/auth.service';
 
 @Component({
-  selector: 'app-topbar-chip',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-topbar-chip',
+    imports: [CommonModule],
+    template: `
     <ng-container *ngIf="auth.token(); else guest">
       <div class="topbar-chip topbar-chip--icon-only" aria-label="Perfil de usuario">
         <span class="topbar-chip__icon">
@@ -35,7 +34,7 @@ import { AuthService } from '../services/auth.service';
       </div>
     </ng-template>
   `,
-  styles: [`
+    styles: [`
     .topbar-chip {
       display: inline-flex;
       align-items: center;

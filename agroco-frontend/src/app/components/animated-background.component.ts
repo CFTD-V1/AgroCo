@@ -2,10 +2,9 @@ import { Component, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-animated-background',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-animated-background',
+    imports: [CommonModule],
+    template: `
     <div class="animated-bg" aria-hidden>
       <div *ngFor="let leaf of leaves()" class="leaf" [ngStyle]="{
         left: leaf.left + '%',

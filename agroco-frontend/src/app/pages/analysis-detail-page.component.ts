@@ -15,10 +15,9 @@ type PlanResource = {
 type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_plan?: { id: number; pdf_download?: string | null; data?: PlanResource } };
 
 @Component({
-  standalone: true,
-  selector: 'app-analysis-detail-page',
-  imports: [CommonModule],
-  template: `
+    selector: 'app-analysis-detail-page',
+    imports: [CommonModule],
+    template: `
     <section class="hero-shell" style="grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); margin:6px 0 16px 0; background: url('/assets/223907-P1OHRX-813.jpg') center/cover no-repeat; border-radius:22px; overflow:hidden;">
       <div class="hero-copy">
         <span class="tagline alt">Análisis #{{ seq() ?? id }}</span>
@@ -116,7 +115,7 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
       <div class="empty-state">Aún no hay plan. Genera uno desde la sección de Análisis de suelo.</div>
     </ng-template>
   `,
-  styles: [`
+    styles: [`
     /* Metrics cards */
     .metrics{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:18px }
     .metric-card{ background:#fff; border:1px solid rgba(21,62,41,0.12); border-radius:14px; padding:14px 16px; box-shadow: 0 10px 24px rgba(21,62,41,0.08); min-width:220px; display:flex; flex-direction:column; align-items:center; justify-content:center }

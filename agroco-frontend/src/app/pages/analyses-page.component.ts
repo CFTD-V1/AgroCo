@@ -10,10 +10,9 @@ type Lot = { id: number; nombre: string };
 type Analysis = { id: number; lote_id: number; meta_rendimiento_t_ha: number | null; fertilizer_plan?: { id: number; pdf_download?: string | null } };
 
 @Component({
-  standalone: true,
-  selector: 'app-analyses-page',
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-analyses-page',
+    imports: [CommonModule, FormsModule, RouterLink],
+    template: `
     <section class="hero-shell">
       <div class="hero-copy">
         <span class="tagline">Laboratorio del campo</span>
@@ -170,7 +169,7 @@ type Analysis = { id: number; lote_id: number; meta_rendimiento_t_ha: number | n
       <div class="empty-state">Registra tu primer análisis para desbloquear planes de fertilización personalizados.</div>
     </ng-template>
   `,
-  styles: [`
+    styles: [`
     /* Hero card container with background image */
     .hero-shell{ position:relative; background: url('/assets/7867974.jpg') center/110% no-repeat; border:none; border-radius:22px; overflow:hidden; box-shadow:0 18px 44px rgba(21,62,41,0.22); padding:24px; min-height: 400px; display:flex; align-items:center; justify-content:center; width: 100%; margin: 6px 0 0 0 }
     .hero-shell::before{ content:''; position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,0.32), rgba(0,0,0,0.62)); backdrop-filter: blur(1.5px); }

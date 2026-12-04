@@ -15,10 +15,9 @@ type RiceTargets = {
 type Req = { targets: { rice: RiceTargets } };
 
 @Component({
-  standalone: true,
-  selector: 'app-rice-requirements-page',
-  imports: [CommonModule],
-  styles: [`
+    selector: 'app-rice-requirements-page',
+    imports: [CommonModule],
+    styles: [`
     .hero-shell{
       margin: -10px -18px 0;
       padding: 30px 22px 54px;
@@ -206,7 +205,7 @@ type Req = { targets: { rice: RiceTargets } };
       color:#374151;
     }
   `],
-  template: `
+    template: `
     <section class="hero-shell">
       <div class="hero-copy">
         <span class="tagline">Guía nutricional</span>

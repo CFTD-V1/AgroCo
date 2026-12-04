@@ -5,10 +5,9 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Component({
-  standalone: true,
-  selector: 'app-login-page',
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-login-page',
+    imports: [CommonModule, FormsModule, RouterLink],
+    template: `
     <section class="auth-background">
       <header class="auth-header" style="background-image:url('assets/farm-lifestyle-digital-art.jpg'); background-size:cover; background-position:center;">
         <div class="auth-header__inner">
@@ -77,7 +76,7 @@ import { AuthService } from '../services/auth.service';
       </section>
     </section>
   `,
-  styles: [`
+    styles: [`
     /* Centra y hace grande la marca en el header */
     .auth-header{ display:grid; place-items:center; }
     .auth-header .auth-header__inner{ width:100%; max-width:none; padding:28px; text-align:center; color:#fff; }

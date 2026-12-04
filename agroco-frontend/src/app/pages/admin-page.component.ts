@@ -39,10 +39,9 @@ function defaultUserForm() {
 }
 
 @Component({
-  standalone: true,
-  selector: 'app-admin-page',
-  imports: [CommonModule, FormsModule, BarHeightCapPipe],
-  template: `
+    selector: 'app-admin-page',
+    imports: [CommonModule, FormsModule, BarHeightCapPipe],
+    template: `
     <section class="hero-shell admin-hero">
       <div class="hero-copy">
         <span class="tagline">Panel administrador</span>
@@ -333,7 +332,7 @@ function defaultUserForm() {
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     .admin-hero { background: linear-gradient(120deg, #0f5132, #0c7c59); color:#fff; padding:24px; border-radius:20px; box-shadow:0 16px 40px rgba(12,124,89,0.35); margin-bottom:18px; }
     .hero-copy { max-width:820px; margin:0 auto; text-align:center; }
     .tagline { display:inline-flex; padding:6px 12px; background:rgba(255,255,255,0.16); border-radius:999px; font-weight:700; letter-spacing:.3px; }
@@ -424,7 +423,7 @@ function defaultUserForm() {
       80% { opacity: 1; }
       100% { transform: translateY(-120%); opacity: 0; }
     }
-  `],
+  `]
 })
 export class AdminPageComponent implements OnInit {
   summary = signal<Summary | null>(null);

@@ -3,10 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ToastService } from '../services/toast.service';
 
 @Component({
-  selector: 'app-toast-container',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-toast-container',
+    imports: [CommonModule],
+    template: `
     <div class="toast-stack" *ngIf="toasts().length">
       <div
         *ngFor="let toast of toasts()"
@@ -19,7 +18,7 @@ import { ToastService } from '../services/toast.service';
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     .toast-stack {
       position: fixed;
       bottom: 24px;

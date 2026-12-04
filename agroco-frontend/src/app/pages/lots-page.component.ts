@@ -19,10 +19,9 @@ type Lot = {
 type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
 
 @Component({
-  standalone: true,
-  selector: 'app-lots-page',
-  imports: [CommonModule, FormsModule, RouterLink],
-  styles: [`
+    selector: 'app-lots-page',
+    imports: [CommonModule, FormsModule, RouterLink],
+    styles: [`
     .lots-bg { background: transparent; min-height: 100%; }
     .container { width: 100%; max-width: none; margin-inline: 0; padding-inline: 10px; }
     .lots-hero > .container { padding-left: 0; padding-right: 0; margin: 0; width: 100%; max-width: none; }
@@ -389,7 +388,7 @@ type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
       margin:4px 0 0;
     }
   `],
-  template: `
+    template: `
     <div class="lots-bg">
       <section class="lots-hero">
         <div class="container">

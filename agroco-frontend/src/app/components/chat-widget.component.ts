@@ -14,10 +14,9 @@ type ChatMsg = {
 type ChatHistoryItem = { role: string; message: string; created_at?: string };
 
 @Component({
-  selector: 'app-chat-widget',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  template: `
+    selector: 'app-chat-widget',
+    imports: [CommonModule, FormsModule],
+    template: `
     <div
       *ngIf="open()"
       class="chat-panel"
@@ -91,7 +90,7 @@ type ChatHistoryItem = { role: string; message: string; created_at?: string };
       <img [src]="open() ? 'assets/GranoDeArroz.webp' : 'assets/GranoDeArrozCentado.webp'" alt="Agro - asistente" class="mascot-img" />
     </button>
   `,
-  styles: [`
+    styles: [`
     .chat-panel{
       position: fixed;
       bottom: 88px;

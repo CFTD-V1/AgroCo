@@ -4,10 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
 
 @Component({
-  standalone: true,
-  selector: 'app-profile-page',
-  imports: [CommonModule, FormsModule],
-  styles: [`
+    selector: 'app-profile-page',
+    imports: [CommonModule, FormsModule],
+    styles: [`
     .hero-shell{
       margin: -8px -16px 0;
       padding: 16px 16px 32px;
@@ -154,7 +153,7 @@ import { AuthService } from '../services/auth.service';
       font-weight: 800;
     }
   `],
-  template: `
+    template: `
     <ng-container *ngIf="auth.user(); else guest">
       <section class="hero-shell" style="grid-template-columns: repeat(auto-fit,minmax(320px,1fr));">
         <div class="hero-copy">

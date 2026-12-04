@@ -5,10 +5,9 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Component({
-  standalone: true,
-  selector: 'app-register-page',
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-register-page',
+    imports: [CommonModule, FormsModule, RouterLink],
+    template: `
     <section class="auth-background">
       <header class="auth-header" style="background-image:url('assets/farm-lifestyle-digital-art.jpg'); background-size:cover; background-position:center;">
         <div class="auth-header__inner">
@@ -75,7 +74,7 @@ import { AuthService } from '../services/auth.service';
       </div>
     </section>
   `,
-  styles: [`
+    styles: [`
     .auth-header{ display:grid; place-items:center; }
     .auth-header .auth-header__inner{ width:100%; max-width:none; padding:28px; text-align:center; color:#fff; }
     .auth-header .auth-brand{ font-family:'Outfit',system-ui,-apple-system, Segoe UI, Roboto, Arial, sans-serif; font-weight:900; letter-spacing:-0.02em; font-size:clamp(48px,8vw,72px); line-height:1.05; text-shadow:0 3px 12px rgba(0,0,0,0.35); }

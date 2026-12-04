@@ -9,11 +9,10 @@ import { AuthService } from './services/auth.service';
 import { filter } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AnimatedBackgroundComponent, ChatWidgetComponent, ToastContainerComponent, TopbarChipComponent],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+    selector: 'app-root',
+    imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AnimatedBackgroundComponent, ChatWidgetComponent, ToastContainerComponent, TopbarChipComponent],
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.scss'
 })
 export class AppComponent {
   title = 'AGROCO';

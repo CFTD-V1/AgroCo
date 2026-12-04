@@ -9,10 +9,9 @@ type LotLocation = { dept?: string; muni?: string; vereda?: string; lat?: number
 type Lot = { id: number; nombre: string; area_ha: number; cultivo: string; fecha_siembra?: string | null; analisis_suelo_total?: number; ubicacion?: LotLocation | null };
 
 @Component({
-  standalone: true,
-  selector: 'app-lots-created-page',
-  imports: [CommonModule, RouterLink],
-  template: `
+    selector: 'app-lots-created-page',
+    imports: [CommonModule, RouterLink],
+    template: `
     <section class="lots-created-shell">
       <header class="lots-created-header">
         <button class="back-btn" type="button" routerLink="/analyses">
@@ -79,7 +78,7 @@ type Lot = { id: number; nombre: string; area_ha: number; cultivo: string; fecha
       </ng-template>
     </section>
   `,
-  styles: [`
+    styles: [`
     .lots-created-shell{
       padding: 12px 16px 24px;
     }

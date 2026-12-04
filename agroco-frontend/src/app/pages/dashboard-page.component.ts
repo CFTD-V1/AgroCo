@@ -8,10 +8,9 @@ import { ApiService } from '../services/api.service';
 type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?: number };
 
 @Component({
-  standalone: true,
-  selector: 'app-dashboard-page',
-  imports: [CommonModule, RouterLink],
-  template: `
+    selector: 'app-dashboard-page',
+    imports: [CommonModule, RouterLink],
+    template: `
     <ng-container *ngIf="auth.user(); else guest">
       <div class="dash-stack">
         <!-- Hero principal -->
@@ -156,7 +155,7 @@ type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?:
       </div>
     </ng-template>
   `,
-  styles: [`
+    styles: [`
       .hero-shell{ position:relative; background-size:cover; background-position:center; border-radius:0; overflow:hidden; box-shadow:0 18px 44px rgba(21,62,41,0.22); padding:28px 24px; min-height:460px; margin:-44px -22px 20px; display:flex; align-items:center; justify-content:center }
     .hero-shell::before{ content:''; position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.45)); }
     .hero-shell > *{ position:relative; z-index:1 }
