@@ -61,6 +61,11 @@ jobs:
       - name: Instalar dependencias
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Preparar entorno de pruebas
+        run: |
+          cp .env.testing.example .env.testing
+          php artisan key:generate --env=testing
+
       - name: Pruebas
         run: php artisan test
 
