@@ -27,16 +27,19 @@ class Lot extends Model
         'sowing_date' => 'date',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<SoilAnalysis, $this> */
     public function soilAnalyses(): HasMany
     {
         return $this->hasMany(SoilAnalysis::class);
     }
 
+    /** @return HasMany<FertilizerPlan, $this> */
     public function fertilizerPlans(): HasMany
     {
         return $this->hasMany(FertilizerPlan::class);

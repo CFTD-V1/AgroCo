@@ -2,8 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\FertilizerPlan;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin FertilizerPlan
+ */
 class FertilizerPlanResource extends JsonResource
 {
     public function toArray($request): array
@@ -81,15 +85,13 @@ class FertilizerPlanResource extends JsonResource
         // === 3) Fases por ha (ES) ===
         $fasesHa = [];
         $split = $this->split ?? [];
-        if (is_array($split)) {
-            $map = ['sowing' => 'siembra', 'tillering' => 'macollamiento', 'panicle' => 'embuche'];
-            foreach ($split as $faseEn => $insumos) {
-                $faseEs = $map[$faseEn] ?? $faseEn;
-                $ins = is_array($insumos) ? $fixKeys($insumos) : (array) $insumos;
-                $ins = $onlyPositive($ins); // oculta 0 dentro de cada fase
-                if (! empty($ins)) {
-                    $fasesHa[$faseEs] = $ins;
-                }
+        $map = ['sowing' => 'siembra', 'tillering' => 'macollamiento', 'panicle' => 'embuche'];
+        foreach ($split as $faseEn => $insumos) {
+            $faseEs = $map[$faseEn] ?? $faseEn;
+            $ins = is_array($insumos) ? $fixKeys($insumos) : (array) $insumos;
+            $ins = $onlyPositive($ins); // oculta 0 dentro de cada fase
+            if (! empty($ins)) {
+                $fasesHa[$faseEs] = $ins;
             }
         }
 
@@ -125,9 +127,7 @@ class FertilizerPlanResource extends JsonResource
             foreach ($insumos as $prod => $kgHa) {
                 $fila[$prod] = round($kgHa * $areaHa, 0);
             }
-            if (! empty($fila)) {
-                $fasesLote[$fase] = $fila;
-            }
+            $fasesLote[$fase] = $fila; // $fasesHa solo contiene fases con productos
         }
 
         // === 7) Resumen totales del lote (ordenado desc) ===

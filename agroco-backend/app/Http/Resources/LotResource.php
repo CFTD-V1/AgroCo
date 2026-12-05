@@ -2,8 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Lot;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Lot
+ */
 class LotResource extends JsonResource
 {
     public function toArray($request)

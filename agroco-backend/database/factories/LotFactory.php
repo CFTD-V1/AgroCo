@@ -21,7 +21,7 @@ class LotFactory extends Factory
             'area_ha' => $this->faker->randomFloat(2, 1, 50),
             'crop' => 'arroz',
             'location' => [
-                'departamento' => $this->faker->state(),
+                'departamento' => $this->faker->randomElement(['Huila', 'Tolima', 'Meta', 'Casanare']),
                 'municipio' => $this->faker->city(),
             ],
             'sowing_date' => $this->faker->dateTimeBetween('-6 months', 'now')->format('Y-m-d'),

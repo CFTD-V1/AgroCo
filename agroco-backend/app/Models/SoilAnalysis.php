@@ -43,12 +43,14 @@ class SoilAnalysis extends Model
     ];
 
     // Relación con Lote
+    /** @return BelongsTo<Lot, $this> */
     public function lot(): BelongsTo
     {
         return $this->belongsTo(Lot::class);
     }
 
     // Relación 1:1 con FertilizerPlan
+    /** @return HasOne<FertilizerPlan, $this> */
     public function plan(): HasOne
     {
         return $this->hasOne(FertilizerPlan::class, 'soil_analysis_id');

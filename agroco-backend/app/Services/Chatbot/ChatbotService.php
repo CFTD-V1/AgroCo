@@ -144,6 +144,7 @@ class ChatbotService
             'soilAnalyses' => fn ($query) => $query->with('plan'),
         ]);
 
+        /** @var Collection<int, string> $tips */
         $tips = new Collection;
 
         if (! $user->email_verified_at && $user->email) {

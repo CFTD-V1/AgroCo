@@ -2,11 +2,15 @@
 
 namespace App\Http\Resources;
 
+use App\Models\SoilAnalysis;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
+/**
+ * @mixin SoilAnalysis
+ */
 class SoilAnalysisResource extends JsonResource
 {
     public function toArray($request): array
@@ -43,12 +47,12 @@ class SoilAnalysisResource extends JsonResource
             'actualizado_en' => $this->updated_at,
 
             // === Plan de fertilización + link de descarga firmado ===
-            // Requiere que la relación SE HAYA CARGADO: with('soilAnalyses.fertilizerPlan')
+            // Requiere que la relación SE HAYA CARGADO: with('plan')
             // y la ruta firmada: name('fert-plans.download.signed')
             'fertilizer_plan' => $this->when(
-                $this->relationLoaded('plan') || $this->relationLoaded('fertilizerPlan'),
+                $this->relationLoaded('plan'),
                 function () {
-                    $plan = $this->relationLoaded('plan') ? $this->plan : $this->fertilizerPlan;
+                    $plan = $this->plan;
 
                     if (! $plan) {
                         return null;

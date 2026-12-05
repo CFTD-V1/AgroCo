@@ -31,4 +31,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Fuente del precio del arroz (COP/tonelada). Sin URL se usa el último valor en caché o un valor de respaldo.
+    'rice_price' => [
+        'url' => env('RICE_PRICE_URL'),
+    ],
+
 ];

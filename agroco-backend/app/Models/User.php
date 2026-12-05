@@ -80,11 +80,13 @@ class User extends Authenticatable
         });
     }
 
+    /** @return HasMany<Lot, $this> */
     public function lots(): HasMany
     {
         return $this->hasMany(Lot::class);
     }
 
+    /** @return HasManyThrough<SoilAnalysis, Lot, $this> */
     public function soilAnalyses(): HasManyThrough
     {
         return $this->hasManyThrough(SoilAnalysis::class, Lot::class);
