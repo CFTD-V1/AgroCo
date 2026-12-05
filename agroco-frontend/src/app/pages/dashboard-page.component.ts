@@ -1,9 +1,17 @@
 ﻿
-import { Component, OnInit, OnDestroy, computed, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ApiService } from '../services/api.service';
+
+interface RicePrice {
+  available: boolean;
+  price: number | null;
+  unit: string;
+  source: string | null;
+  observed_at: string | null;
+}
 
 interface Lot { id: number; nombre: string; area_ha: number; analisis_suelo_total?: number }
 
@@ -76,15 +84,27 @@ interface Lot { id: number; nombre: string; area_ha: number; analisis_suelo_tota
               <div class="rice-title">Precio del arroz</div>
               <div class="rice-meta">COP / tonelada</div>
             </div>
+            @if (price() === null) {
+              <p class="rice-empty">
+                Precio no disponible. Todav&iacute;a no hay una fuente de precios del mercado conectada;
+                cuando la haya, aqu&iacute; ver&aacute;s el precio real con su fecha.
+              </p>
+            } @else {
             <div class="rice-ticker">
               <div class="rice-price" [class.up]="priceChange() >= 0" [class.down]="priceChange() < 0">
                 {{ price() | number:'1.0-0' }} <span class="unit">COP</span>
               </div>
+              @if (series().length > 1) {
               <div class="rice-delta" [class.up]="priceChange() >= 0" [class.down]="priceChange() < 0">
                 <svg width="14" height="14" viewBox="0 0 24 24"><path [attr.d]="priceChange()>=0 ? 'M12 5l6 6h-4v8H10v-8H6z' : 'M12 19l-6-6h4V5h4v8h4z'" fill="currentColor"/></svg>
                 {{ priceChange() | number:'1.0-0' }}
               </div>
+              }
             </div>
+            <div class="rice-source">
+              Dato del {{ observedAt() | date:'d MMM y, h:mm a' }} &middot; Fuente: {{ source() }}
+            </div>
+            @if (series().length > 1) {
             <div class="rice-chart">
               <svg viewBox="0 0 600 200" preserveAspectRatio="none" class="chart-svg">
                 <defs>
@@ -108,6 +128,8 @@ interface Lot { id: number; nombre: string; area_ha: number; analisis_suelo_tota
                 <path class="line" [attr.d]="linePath()" stroke="url(#riceStroke)" fill="none" />
               </svg>
             </div>
+            }
+            }
           </div>
         </section>
       </div>
@@ -198,6 +220,8 @@ interface Lot { id: number; nombre: string; area_ha: number; analisis_suelo_tota
     .rice-meta{ color:#335f47; font-size:12px }
     .rice-ticker{ display:flex; align-items:center; gap:10px; margin-top:6px }
     .rice-price{ font-size:22px; font-weight:900; color:#153e29 }
+    .rice-empty{ margin:12px 0 4px; color:#335f47; font-weight:700; line-height:1.45 }
+    .rice-source{ margin-top:6px; font-size:12px; color:#64748b; font-weight:700 }
     .rice-price .unit{ font-size:12px; color:#335f47; margin-left:4px }
     .rice-delta{ display:flex; align-items:center; gap:6px; font-weight:800; padding:4px 8px; border-radius:999px; font-size:12px; background:rgba(16,185,129,.10); color:#047857 }
     .rice-card.down .rice-delta{ background:rgba(239,68,68,.10); color:#b91c1c }
@@ -291,21 +315,22 @@ interface Lot { id: number; nombre: string; area_ha: number; analisis_suelo_tota
     }
   `]
 })
-export class DashboardPageComponent implements OnInit, OnDestroy {
+export class DashboardPageComponent implements OnInit {
   funcionesOpen = signal<boolean>(false);
   lots = signal<Lot[]>([]);
   totalAnalyses = signal<number>(0);
   loading = signal<boolean>(true);
 
-  // Precio del arroz
-  price = signal<number>(0);
-  priceChange = signal<number>(0);
-  private series = signal<number[]>([]);
-  private priceTimer: any;
+  // Precio del arroz: solo datos reales del backend (nunca simulados)
+  price = signal<number | null>(null);
+  observedAt = signal<string | null>(null);
+  source = signal<string | null>(null);
+  series = signal<number[]>([]);
+  priceChange = computed(() => {
+    const s = this.series();
+    return s.length > 1 ? s[s.length - 1] - s[s.length - 2] : 0;
+  });
   windowSize = signal<number>(60);
-  private lastFetch = 0;
-  private tickCount = 0;
-  anchor = signal<number>(0);
 
   firstName = computed(() => {
     const raw = this.auth.user()?.nombre_completo ?? '';
@@ -326,57 +351,16 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
     this.initPrice();
   }
 
-  ngOnDestroy() { if (this.priceTimer) clearInterval(this.priceTimer); }
-
-  private initPrice() {
-    // Semilla inicial + carga desde backend
-    const base = 1600000;
-    const seed: number[] = Array.from({ length: 30 }, (_, i) => base + (i-15) * 1000);
-    this.series.set(seed);
-    this.price.set(seed[seed.length-1]);
-    this.priceChange.set(0);
-    this.anchor.set(this.price());
-    this.tickPrice();
-    // mover gráfico más rápido: cada 5s
-    this.priceTimer = setInterval(() => this.tickPrice(), 5000);
-  }
-
-  private async tickPrice() {
-    // Desactivado en local: evitamos llamar a /market/rice para no generar errores en consola
-    // return;
-    // 1) Refrescar ancla desde backend aprox. cada hora
-    if (Date.now() - this.lastFetch > 60*60*1000) {
-      try {
-        const r = await this.api.get<{ price: number }>(`/api/v1/market/rice?period=day`, true).catch(() => null);
-        const price = r?.price;
-        if (typeof price === 'number') {
-          this.anchor.set(price as number);
-          this.lastFetch = Date.now();
-        }
-      } catch { /* sin precio del mercado el panel sigue funcionando */ }
-    }
-
-    // 2) Simulación de movimiento con picos visibles cada 5s
-    const last = this.price();
-    const base = this.anchor() || last || 1600000;
-    const variance = 0.015; // ±1.5% base
-    let delta = base * ((Math.random() * 2 - 1) * variance);
-    // Picos más notorios periódicos
-    this.tickCount++;
-    if (this.tickCount % 3 === 0) {
-      const spike = base * (0.02 + Math.random() * 0.03); // 2%–5%
-      delta += (Math.random() < 0.5 ? -1 : 1) * spike;
-    }
-    let next = Math.round(last + delta);
-    // límites razonables
-    next = Math.max(1200000, Math.min(2400000, next));
-
-    const prev = this.price();
-    this.price.set(next);
-    this.priceChange.set(next - prev);
-    const arr = [...this.series(), next];
-    if (arr.length > 90) arr.shift();
-    this.series.set(arr);
+  private async initPrice() {
+    const [current, history] = await Promise.all([
+      this.api.get<RicePrice>(`/api/v1/market/rice`, true).catch(() => null),
+      this.api.get<{ history: { date: string; price: number }[] }>(`/api/v1/market/rice/history?days=90`, true).catch(() => null),
+    ]);
+    if (!current?.available || current.price === null) return; // sin dato real: la tarjeta lo dice
+    this.price.set(current.price);
+    this.observedAt.set(current.observed_at);
+    this.source.set(current.source);
+    this.series.set((history?.history ?? []).map(p => p.price));
   }
 
   // Paths del gráfico (área + línea)

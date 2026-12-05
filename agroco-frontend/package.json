@@ -17,7 +17,7 @@
     "android:build:aab": "npm run build:prod && npx cap copy && cd android && .\\gradlew.bat bundleRelease",
     "android:build:apk:posix": "npm run build:prod && npx cap copy && (cd android && ./gradlew assembleDebug)",
     "android:build:aab:posix": "npm run build:prod && npx cap copy && (cd android && ./gradlew bundleRelease)",
-    "lint": "ng lint --max-warnings=147"
+    "lint": "ng lint --max-warnings=146"
   },
   "private": true,
   "dependencies": {
