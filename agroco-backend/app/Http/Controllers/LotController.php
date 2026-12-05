@@ -93,7 +93,7 @@ class LotController extends Controller
             }
         }
 
-        if (!empty($with)) {
+        if (! empty($with)) {
             $lot->load($with);
         }
         $lot->loadCount('soilAnalyses');

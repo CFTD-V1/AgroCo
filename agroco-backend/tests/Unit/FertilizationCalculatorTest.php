@@ -2,19 +2,19 @@
 
 namespace Tests\Unit;
 
-use PHPUnit\Framework\Attributes\Test;
 use App\Models\SoilAnalysis;
 use App\Services\FertilizationCalculator;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class FertilizationCalculatorTest extends TestCase
 {
     private function plan(array $attrs): array
     {
-        $analysis = new SoilAnalysis();
+        $analysis = new SoilAnalysis;
         $analysis->forceFill(array_merge(['yield_target_t_ha' => 8], $attrs));
 
-        return (new FertilizationCalculator())->buildPlan($analysis);
+        return (new FertilizationCalculator)->buildPlan($analysis);
     }
 
     #[Test]

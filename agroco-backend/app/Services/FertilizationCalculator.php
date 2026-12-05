@@ -18,87 +18,87 @@ use Illuminate\Support\Arr;
 class FertilizationCalculator
 {
     private const TARGETS = [
-        'N'    => 120.0,
+        'N' => 120.0,
         'P2O5' => 30.0,
-        'K2O'  => 100.0,
-        'S'    => 20.0,
-        'sat'  => [
+        'K2O' => 100.0,
+        'S' => 20.0,
+        'sat' => [
             'Ca' => 65.0,
             'Mg' => 10.0,
-            'K'  => 3.0,
+            'K' => 3.0,
             'Na' => 2.0,
         ],
         'criticals' => [
             'Zn' => 2.0,
             'Mn' => 5.0,
-            'B'  => 0.3,
+            'B' => 0.3,
             'Cu' => 0.5,
             'Fe' => 4.0,
         ],
         'micros_dose_kg_ha' => [
-            'Zn_soil'   => 10.0,
+            'Zn_soil' => 10.0,
             'Zn_foliar' => 1.0,
             'Mn_foliar' => 4.5,
-            'B_soil'    => 2.0,
-            'Cu_soil'   => 5.0,
-            'Fe_soil'   => 10.0,
+            'B_soil' => 2.0,
+            'Cu_soil' => 5.0,
+            'Fe_soil' => 10.0,
         ],
     ];
 
     private const CMOL_TO_KG = [
         'Ca' => 400.0,
         'Mg' => 240.0,
-        'K'  => 780.0,
+        'K' => 780.0,
         'Na' => 230.0,
     ];
 
     private const SOURCES = [
-        'urea_46'            => ['N' => 0.46],
-        'asam_21_24s'        => ['N' => 0.21, 'S' => 0.24],
-        'dap_18_46_0'        => ['N' => 0.18, 'P2O5' => 0.46],
-        'kcl_0_0_60'         => ['K2O' => 0.60],
-        'k2so4_0_0_50_18s'   => ['K2O' => 0.50, 'S' => 0.18],
-        'yeso_agricola'      => ['Ca' => 0.233, 'S' => 0.186],
-        'cal_agricola'       => ['Ca' => 0.40],
+        'urea_46' => ['N' => 0.46],
+        'asam_21_24s' => ['N' => 0.21, 'S' => 0.24],
+        'dap_18_46_0' => ['N' => 0.18, 'P2O5' => 0.46],
+        'kcl_0_0_60' => ['K2O' => 0.60],
+        'k2so4_0_0_50_18s' => ['K2O' => 0.50, 'S' => 0.18],
+        'yeso_agricola' => ['Ca' => 0.233, 'S' => 0.186],
+        'cal_agricola' => ['Ca' => 0.40],
         'kieserita_16mg_13s' => ['Mg' => 0.16, 'S' => 0.13],
-        'dolomita'           => ['Ca' => 0.30, 'Mg' => 0.22],
-        'znso4_suelo'        => ['Zn' => 0.36],
-        'znso4_foliar'       => ['Zn' => 0.36],
-        'mnso4_foliar'       => ['Mn' => 0.31],
-        'borax_11b'          => ['B'  => 0.11],
-        'cuso4_25cu'         => ['Cu' => 0.25],
-        'fe_eddha_6fe'       => ['Fe' => 0.06],
+        'dolomita' => ['Ca' => 0.30, 'Mg' => 0.22],
+        'znso4_suelo' => ['Zn' => 0.36],
+        'znso4_foliar' => ['Zn' => 0.36],
+        'mnso4_foliar' => ['Mn' => 0.31],
+        'borax_11b' => ['B' => 0.11],
+        'cuso4_25cu' => ['Cu' => 0.25],
+        'fe_eddha_6fe' => ['Fe' => 0.06],
     ];
 
     private const MAX_AMENDMENTS = [
-        'yeso_agricola'      => 2000.0,
-        'cal_agricola'       => 2000.0,
-        'dolomita'           => 2000.0,
+        'yeso_agricola' => 2000.0,
+        'cal_agricola' => 2000.0,
+        'dolomita' => 2000.0,
         'kieserita_16mg_13s' => 500.0,
-        'encalantes_total'   => 2000.0, // cal + dolomita juntas
+        'encalantes_total' => 2000.0, // cal + dolomita juntas
     ];
 
     private const PH_LIMITS = [
-        'acid_below'     => 5.5, // por debajo: encalar
+        'acid_below' => 5.5, // por debajo: encalar
         'alkaline_above' => 7.5, // por encima: nunca encalar
     ];
 
     public function buildPlan(SoilAnalysis $analysis): array
     {
-        $targets     = config('nutrients.targets.rice', self::TARGETS);
-        $cmolToKg    = config('nutrients.cmol_to_kg_per_ha', self::CMOL_TO_KG);
-        $sources     = config('nutrients.sources', self::SOURCES);
-        $maxAmend    = config('nutrients.max_amendment_kg_ha', self::MAX_AMENDMENTS);
-        $critical    = Arr::get($targets, 'criticals', self::TARGETS['criticals']);
-        $microDoses  = Arr::get($targets, 'micros_dose_kg_ha', self::TARGETS['micros_dose_kg_ha']);
-        $satTargets  = Arr::get($targets, 'sat', self::TARGETS['sat']);
-        $znCritical  = max((float) ($critical['Zn'] ?? self::TARGETS['criticals']['Zn']), 2.0);
-        $mnCritical  = (float) ($critical['Mn'] ?? self::TARGETS['criticals']['Mn']);
+        $targets = config('nutrients.targets.rice', self::TARGETS);
+        $cmolToKg = config('nutrients.cmol_to_kg_per_ha', self::CMOL_TO_KG);
+        $sources = config('nutrients.sources', self::SOURCES);
+        $maxAmend = config('nutrients.max_amendment_kg_ha', self::MAX_AMENDMENTS);
+        $critical = Arr::get($targets, 'criticals', self::TARGETS['criticals']);
+        $microDoses = Arr::get($targets, 'micros_dose_kg_ha', self::TARGETS['micros_dose_kg_ha']);
+        $satTargets = Arr::get($targets, 'sat', self::TARGETS['sat']);
+        $znCritical = max((float) ($critical['Zn'] ?? self::TARGETS['criticals']['Zn']), 2.0);
+        $mnCritical = (float) ($critical['Mn'] ?? self::TARGETS['criticals']['Mn']);
 
         // Clasificaciones base
-        $pClass  = $this->classifyPhosphorus($analysis->p_mgkg);
-        $kClass  = $this->classifyPotassium($analysis->k_cmol);
-        $sClass  = $this->classifySulfur($analysis->s_mgkg);
+        $pClass = $this->classifyPhosphorus($analysis->p_mgkg);
+        $kClass = $this->classifyPotassium($analysis->k_cmol);
+        $sClass = $this->classifySulfur($analysis->s_mgkg);
         $znClass = $this->classifyZinc($analysis->zn_mgkg);
         $mnClass = $this->classifyManganese($analysis->mn_mgkg);
 
@@ -171,8 +171,8 @@ class FertilizationCalculator
         } elseif ($calciumNeed > 0 || $magnesiumNeed > 0) {
             $amendmentNotes[] = match ($phClass) {
                 'alkaline' => sprintf('El suelo es alcalino (pH %s): no se recomienda cal ni dolomita porque subirían aún más el pH. El calcio se aporta con yeso.', $this->formatPh($analysis->ph)),
-                'neutral'  => sprintf('El pH del suelo (%s) es adecuado: no hace falta encalar. El calcio se aporta con yeso, que no cambia el pH.', $this->formatPh($analysis->ph)),
-                default    => 'Sin dato de pH no se recomienda cal ni dolomita. Mide el pH del suelo para saber si es necesario encalar.',
+                'neutral' => sprintf('El pH del suelo (%s) es adecuado: no hace falta encalar. El calcio se aporta con yeso, que no cambia el pH.', $this->formatPh($analysis->ph)),
+                default => 'Sin dato de pH no se recomienda cal ni dolomita. Mide el pH del suelo para saber si es necesario encalar.',
             };
         }
 
@@ -256,54 +256,55 @@ class FertilizationCalculator
 
         return [
             'targets' => [
-                'N'            => round($nitrogen, 1),
-                'P2O5'         => round($p2o5, 1),
-                'K2O'          => round($k2o, 1),
-                'S'            => round(max(0.0, $sulfur), 1),
-                'sat_targets'  => $satTargets,
-                'use_zn_soil'  => $useZnSoil,
-                'use_mn_foliar'=> $useMnFoliar,
+                'N' => round($nitrogen, 1),
+                'P2O5' => round($p2o5, 1),
+                'K2O' => round($k2o, 1),
+                'S' => round(max(0.0, $sulfur), 1),
+                'sat_targets' => $satTargets,
+                'use_zn_soil' => $useZnSoil,
+                'use_mn_foliar' => $useMnFoliar,
                 'organic_matter_recommendation' => $organicRecommendation,
-                'ph_class'     => $phClass,
+                'ph_class' => $phClass,
                 'amendment_notes' => $amendmentNotes,
             ],
             'products' => array_map(fn ($value) => round((float) $value, 1), $products),
-            'split'    => $schedule,
+            'split' => $schedule,
         ];
     }
 
     private function nitrogenTarget(float $yield): float
     {
         $base = 80.0 + 5.0 * $yield;
+
         return max(60.0, round($base / 5.0) * 5.0);
     }
 
     private function phosphorusTarget(string $class): float
     {
         return match ($class) {
-            'low'    => 60.0,
+            'low' => 60.0,
             'medium' => 45.0,
-            'high'   => 30.0,
-            default  => 0.0,
+            'high' => 30.0,
+            default => 0.0,
         };
     }
 
     private function potassiumTarget(string $class): float
     {
         return match ($class) {
-            'low'    => 130.0,
+            'low' => 130.0,
             'medium' => 100.0,
-            'high'   => 80.0,
-            default  => 0.0,
+            'high' => 80.0,
+            default => 0.0,
         };
     }
 
     private function sulfurTarget(string $class): float
     {
         return match ($class) {
-            'low'    => 20.0,
+            'low' => 20.0,
             'medium' => 20.0,
-            default  => 0.0,
+            default => 0.0,
         };
     }
 
@@ -338,7 +339,7 @@ class FertilizationCalculator
     }
 
     /**
-     * @return 'acid'|'neutral'|'alkaline'|null  null cuando no hay dato de pH
+     * @return 'acid'|'neutral'|'alkaline'|null null cuando no hay dato de pH
      */
     private function classifyPh(mixed $ph, array $limits): ?string
     {
@@ -427,36 +428,36 @@ class FertilizationCalculator
     /**
      * Genera el cronograma simplificado de aplicaciones.
      *
-     * @param array<string,float> $products
+     * @param  array<string,float>  $products
      */
     private function buildSchedule(array $products): array
     {
         $urea = $products['urea_46'] ?? 0.0;
-        $kcl  = $products['kcl_0_0_60'] ?? 0.0;
+        $kcl = $products['kcl_0_0_60'] ?? 0.0;
 
         return [
             'sowing' => [
-                'yeso_agricola'      => $products['yeso_agricola'] ?? 0.0,
-                'cal_agricola'       => $products['cal_agricola'] ?? 0.0,
+                'yeso_agricola' => $products['yeso_agricola'] ?? 0.0,
+                'cal_agricola' => $products['cal_agricola'] ?? 0.0,
                 'kieserita_16mg_13s' => $products['kieserita_16mg_13s'] ?? 0.0,
-                'dolomita'           => $products['dolomita'] ?? 0.0,
-                'asam_21_24s'        => $products['asam_21_24s'] ?? 0.0,
-                'dap_18_46_0'        => $products['dap_18_46_0'] ?? 0.0,
-                'znso4_suelo'        => $products['znso4_suelo'] ?? 0.0,
-                'borax_11b'          => $products['borax_11b'] ?? 0.0,
-                'cuso4_25cu'         => $products['cuso4_25cu'] ?? 0.0,
-                'fe_eddha_6fe'       => $products['fe_eddha_6fe'] ?? 0.0,
-                'urea_46'            => round($urea * 0.20, 1),
-                'kcl_0_0_60'         => round($kcl * 0.40, 1),
-                'mnso4_foliar'       => 0.0,
+                'dolomita' => $products['dolomita'] ?? 0.0,
+                'asam_21_24s' => $products['asam_21_24s'] ?? 0.0,
+                'dap_18_46_0' => $products['dap_18_46_0'] ?? 0.0,
+                'znso4_suelo' => $products['znso4_suelo'] ?? 0.0,
+                'borax_11b' => $products['borax_11b'] ?? 0.0,
+                'cuso4_25cu' => $products['cuso4_25cu'] ?? 0.0,
+                'fe_eddha_6fe' => $products['fe_eddha_6fe'] ?? 0.0,
+                'urea_46' => round($urea * 0.20, 1),
+                'kcl_0_0_60' => round($kcl * 0.40, 1),
+                'mnso4_foliar' => 0.0,
             ],
             'tillering' => [
-                'urea_46'      => round($urea * 0.45, 1),
-                'kcl_0_0_60'   => round($kcl * 0.35, 1),
+                'urea_46' => round($urea * 0.45, 1),
+                'kcl_0_0_60' => round($kcl * 0.35, 1),
                 'mnso4_foliar' => $products['mnso4_foliar'] ?? 0.0,
             ],
             'panicle' => [
-                'urea_46'    => round($urea * 0.35, 1),
+                'urea_46' => round($urea * 0.35, 1),
                 'kcl_0_0_60' => round($kcl * 0.25, 1),
             ],
         ];

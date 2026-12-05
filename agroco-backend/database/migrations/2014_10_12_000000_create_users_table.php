@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -60,20 +61,20 @@ return new class extends Migration {
             ");
 
             // Unicidad compuesta: (tipo_documento, documento_identidad)
-            DB::statement("
+            DB::statement('
                 ALTER TABLE users
                 ADD CONSTRAINT users_tipo_doc_num_unique UNIQUE (tipo_documento, documento_identidad)
-            ");
+            ');
 
             // Unicidad case-insensitive para username
-            DB::statement("CREATE UNIQUE INDEX users_username_lower_uidx ON users (lower(username));");
+            DB::statement('CREATE UNIQUE INDEX users_username_lower_uidx ON users (lower(username));');
 
             // Unicidad case-insensitive y PARCIAL para email (permite múltiples NULL)
-            DB::statement("
+            DB::statement('
                 CREATE UNIQUE INDEX users_email_lower_uidx
                 ON users (lower(email))
                 WHERE email IS NOT NULL
-            ");
+            ');
         }
     }
 
@@ -81,8 +82,8 @@ return new class extends Migration {
     {
         if (DB::getDriverName() !== 'sqlite') {
             // Eliminar índices funcionales antes de eliminar la tabla
-            DB::statement("DROP INDEX IF EXISTS users_email_lower_uidx");
-            DB::statement("DROP INDEX IF EXISTS users_username_lower_uidx");
+            DB::statement('DROP INDEX IF EXISTS users_email_lower_uidx');
+            DB::statement('DROP INDEX IF EXISTS users_username_lower_uidx');
         }
 
         Schema::dropIfExists('users');

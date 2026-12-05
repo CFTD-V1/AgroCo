@@ -46,30 +46,30 @@ class FertilizerPlanController extends Controller
 
         /** @var FertilizerPlan $plan */
         $plan = $soilAnalysis->plan()->updateOrCreate([], [
-            'download_token'     => Str::random(40),
-            'n'                  => $asNumber($pick($targets, 'n')),
-            'p2o5'               => $asNumber($pick($targets, 'p2o5')),
-            'k2o'                => $asNumber($pick($targets, 'k2o')),
-            's'                  => $asNumber($pick($targets, 's')),
-            'use_zn_soil'        => (bool) $pick($targets, ['use_zn_soil', 'usar_zinc_suelo'], false),
-            'use_mn_foliar'      => (bool) $pick($targets, ['use_mn_foliar', 'usar_manganeso_foliar'], true),
-            'urea_46'            => $asNumber($pick($products, 'urea_46')),
-            'asam_21_24s'        => $asNumber($pick($products, ['asam_21_24s', 'sulfato_amonio_21_24s'])),
-            'dap_18_46_0'        => $asNumber($pick($products, 'dap_18_46_0')),
-            'kcl_0_0_60'         => $asNumber($pick($products, 'kcl_0_0_60')),
-            'k2so4_0_0_50_18s'   => $asNumber($pick($products, 'k2so4_0_0_50_18s')),
-            'yeso_agricola'      => $asNumber($pick($products, 'yeso_agricola')),
-            'cal_agricola'       => $asNumber($pick($products, 'cal_agricola')),
+            'download_token' => Str::random(40),
+            'n' => $asNumber($pick($targets, 'n')),
+            'p2o5' => $asNumber($pick($targets, 'p2o5')),
+            'k2o' => $asNumber($pick($targets, 'k2o')),
+            's' => $asNumber($pick($targets, 's')),
+            'use_zn_soil' => (bool) $pick($targets, ['use_zn_soil', 'usar_zinc_suelo'], false),
+            'use_mn_foliar' => (bool) $pick($targets, ['use_mn_foliar', 'usar_manganeso_foliar'], true),
+            'urea_46' => $asNumber($pick($products, 'urea_46')),
+            'asam_21_24s' => $asNumber($pick($products, ['asam_21_24s', 'sulfato_amonio_21_24s'])),
+            'dap_18_46_0' => $asNumber($pick($products, 'dap_18_46_0')),
+            'kcl_0_0_60' => $asNumber($pick($products, 'kcl_0_0_60')),
+            'k2so4_0_0_50_18s' => $asNumber($pick($products, 'k2so4_0_0_50_18s')),
+            'yeso_agricola' => $asNumber($pick($products, 'yeso_agricola')),
+            'cal_agricola' => $asNumber($pick($products, 'cal_agricola')),
             'kieserita_16mg_13s' => $asNumber($pick($products, 'kieserita_16mg_13s')),
-            'dolomita'           => $asNumber($pick($products, 'dolomita')),
-            'znso4_suelo'        => $asNumber($pick($products, ['znso4_suelo', 'znso4 suelo'])),
-            'znso4_foliar'       => $asNumber($pick($products, 'znso4_foliar')),
-            'mnso4_suelo'        => $asNumber($pick($products, 'mnso4_suelo')),
-            'mnso4_foliar'       => $asNumber($pick($products, 'mnso4_foliar')),
-            'borax_11b'          => $asNumber($pick($products, ['borax_11b', 'borax_11B'])),
-            'cuso4_25cu'         => $asNumber($pick($products, ['cuso4_25cu', 'cuso4_25Cu'])),
-            'fe_eddha_6fe'       => $asNumber($pick($products, ['fe_eddha_6fe', 'fe_eddha_6Fe'])),
-            'split'              => $split,
+            'dolomita' => $asNumber($pick($products, 'dolomita')),
+            'znso4_suelo' => $asNumber($pick($products, ['znso4_suelo', 'znso4 suelo'])),
+            'znso4_foliar' => $asNumber($pick($products, 'znso4_foliar')),
+            'mnso4_suelo' => $asNumber($pick($products, 'mnso4_suelo')),
+            'mnso4_foliar' => $asNumber($pick($products, 'mnso4_foliar')),
+            'borax_11b' => $asNumber($pick($products, ['borax_11b', 'borax_11B'])),
+            'cuso4_25cu' => $asNumber($pick($products, ['cuso4_25cu', 'cuso4_25Cu'])),
+            'fe_eddha_6fe' => $asNumber($pick($products, ['fe_eddha_6fe', 'fe_eddha_6Fe'])),
+            'split' => $split,
         ])->fresh();
 
         $plan->loadMissing('soilAnalysis.lot');
@@ -89,7 +89,7 @@ class FertilizerPlanController extends Controller
 
         $storage = Storage::disk('public');
         $directory = 'plans';
-        if (!$storage->exists($directory)) {
+        if (! $storage->exists($directory)) {
             $storage->makeDirectory($directory);
         }
 
@@ -104,7 +104,7 @@ class FertilizerPlanController extends Controller
 
         $pdf = Pdf::loadView('pdf.plan_fertilizacion', [
             'plan' => $resource,
-            'lot'  => $soilAnalysis->lot,
+            'lot' => $soilAnalysis->lot,
             'soil' => $soilAnalysis,
             'organicRecommendation' => $organicRecommendation,
             'amendmentNotes' => $amendmentNotes,
@@ -141,29 +141,29 @@ class FertilizerPlanController extends Controller
         ]);
 
         return response()->json([
-            'message'         => 'Plan de fertilización generado o actualizado correctamente.',
-            'soil_id'         => $soilAnalysis->id,
-            'lot_id'          => $soilAnalysis->lot_id,
-            'area_ha'         => $soilAnalysis->lot->area_ha ?? 1,
-            'pdf_file'        => $filename,
-            'pdf_path'        => $relativePath,
-            'pdf_download'    => $signedUrl,
-            'mail_sent'       => $mailSent,
-            'plan'            => $resource,
+            'message' => 'Plan de fertilización generado o actualizado correctamente.',
+            'soil_id' => $soilAnalysis->id,
+            'lot_id' => $soilAnalysis->lot_id,
+            'area_ha' => $soilAnalysis->lot->area_ha ?? 1,
+            'pdf_file' => $filename,
+            'pdf_path' => $relativePath,
+            'pdf_download' => $signedUrl,
+            'mail_sent' => $mailSent,
+            'plan' => $resource,
             'organic_matter_recommendation' => $organicRecommendation,
             'amendment_notes' => $amendmentNotes,
-            'email_pendiente' => $user && !$user->email_verified_at,
+            'email_pendiente' => $user && ! $user->email_verified_at,
         ]);
     }
 
     public function download(FertilizerPlan $plan)
     {
-        if (!request()->hasValidSignature()) {
+        if (! request()->hasValidSignature()) {
             abort(401, 'Link inválido o expirado.');
         }
 
         $token = request()->route('token') ?? request('token');
-        if (!$token || $token !== $plan->download_token) {
+        if (! $token || $token !== $plan->download_token) {
             abort(401, 'Token de descarga inválido.');
         }
 
@@ -171,7 +171,7 @@ class FertilizerPlanController extends Controller
         $file = collect($storage->files('plans'))
             ->first(fn ($path) => str_starts_with(basename($path), "plan_fertilizacion_{$plan->id}_"));
 
-        if (!$file || !$storage->exists($file)) {
+        if (! $file || ! $storage->exists($file)) {
             abort(404, 'Archivo no encontrado.');
         }
 
@@ -179,7 +179,7 @@ class FertilizerPlanController extends Controller
         $absolute = storage_path("app/public/{$file}");
 
         return response()->download($absolute, $filename, [
-            'Content-Type'        => 'application/pdf',
+            'Content-Type' => 'application/pdf',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ]);
     }
@@ -205,12 +205,13 @@ class FertilizerPlanController extends Controller
 
             if (is_array($value)) {
                 array_walk($value, $walker);
+
                 return;
             }
 
             if (is_numeric($value)) {
                 $number = (float) $value;
-                if (!is_finite($number) || abs($number) > 100000) {
+                if (! is_finite($number) || abs($number) > 100000) {
                     $invalid = true;
                 }
             }

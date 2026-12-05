@@ -99,6 +99,7 @@ class ChatbotService
 
             if (Str::contains($message, $keyword)) {
                 $score += 3;
+
                 continue;
             }
 
@@ -130,7 +131,7 @@ class ChatbotService
         $message = Arr::random($responses);
 
         if ($user) {
-            $message .= PHP_EOL . PHP_EOL . $this->personalTip($user, $context);
+            $message .= PHP_EOL.PHP_EOL.$this->personalTip($user, $context);
         }
 
         return $message;
@@ -143,9 +144,9 @@ class ChatbotService
             'soilAnalyses' => fn ($query) => $query->with('plan'),
         ]);
 
-        $tips = new Collection();
+        $tips = new Collection;
 
-        if (!$user->email_verified_at && $user->email) {
+        if (! $user->email_verified_at && $user->email) {
             $tips->push('Recuerda verificar tu correo para recibir los planes en PDF automáticamente.');
         }
 
@@ -173,12 +174,12 @@ class ChatbotService
             $tips->push('Gracias por mantener tus datos al día. ¿Quieres que revisemos algún lote o plan en particular? Visita la sección "Análisis" para continuar.');
         }
 
-        return 'Tip para ti: ' . $tips->first();
+        return 'Tip para ti: '.$tips->first();
     }
 
     private function contextSummary(?User $user): array
     {
-        if (!$user) {
+        if (! $user) {
             return [
                 'authenticated' => false,
             ];
@@ -200,7 +201,7 @@ class ChatbotService
 
     private function storeMessage(?User $user, string $role, string $message, array $meta = []): void
     {
-        if (!$user) {
+        if (! $user) {
             return;
         }
 
@@ -215,7 +216,7 @@ class ChatbotService
 
     private function recentHistory(?User $user): array
     {
-        if (!$user) {
+        if (! $user) {
             return [];
         }
 

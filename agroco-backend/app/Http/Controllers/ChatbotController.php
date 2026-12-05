@@ -18,4 +18,3 @@ class ChatbotController extends Controller
         return response()->json($payload);
     }
 }
-

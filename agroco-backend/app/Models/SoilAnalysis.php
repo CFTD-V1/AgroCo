@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class SoilAnalysis extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'lot_id',
         'sampled_at',
@@ -42,15 +43,14 @@ class SoilAnalysis extends Model
     ];
 
     // Relación con Lote
-    public function lot(): BelongsTo 
+    public function lot(): BelongsTo
     {
         return $this->belongsTo(Lot::class);
     }
 
     // Relación 1:1 con FertilizerPlan
-    public function plan(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function plan(): HasOne
     {
         return $this->hasOne(FertilizerPlan::class, 'soil_analysis_id');
     }
-
 }

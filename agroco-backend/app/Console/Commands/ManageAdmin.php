@@ -27,31 +27,35 @@ class ManageAdmin extends Command
             $admins = User::where('is_admin', true)->orderBy('id')->get();
             if ($admins->isEmpty()) {
                 $this->info('No hay administradores.');
+
                 return self::SUCCESS;
             }
             $this->table(
                 ['ID', 'Nombre', 'Documento'],
                 $admins->map(fn (User $u) => [$u->id, $u->full_name, $u->documento_identidad])->all()
             );
+
             return self::SUCCESS;
         }
 
         $document = preg_replace('/\D+/', '', (string) $this->argument('documento'));
         if ($document === '') {
             $this->error('Indica el número de documento del usuario (o usa --list).');
+
             return self::INVALID;
         }
 
         $user = User::where('documento_identidad', $document)->first();
-        if (!$user) {
+        if (! $user) {
             $this->error("No existe un usuario con documento {$document}. Debe registrarse primero en la app.");
+
             return self::FAILURE;
         }
 
-        $makeAdmin = !$this->option('revoke');
+        $makeAdmin = ! $this->option('revoke');
         $user->forceFill(['is_admin' => $makeAdmin])->save();
 
-        if (!$makeAdmin) {
+        if (! $makeAdmin) {
             // Cierra sus sesiones para que el rol retirado aplique de inmediato
             $user->tokens()->delete();
         }

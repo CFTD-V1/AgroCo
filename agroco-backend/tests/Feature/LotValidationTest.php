@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use PHPUnit\Framework\Attributes\Test;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class LotValidationTest extends TestCase
@@ -19,9 +19,9 @@ class LotValidationTest extends TestCase
         Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/lots', [
-            'name'        => 'Campo Norte',
-            'area_ha'     => 12.5,
-            'crop'        => 'arroz',
+            'name' => 'Campo Norte',
+            'area_ha' => 12.5,
+            'crop' => 'arroz',
             'sowing_date' => now()->addMonths(7)->format('Y-m-d'),
         ]);
 
@@ -29,4 +29,3 @@ class LotValidationTest extends TestCase
         $response->assertJsonValidationErrors('sowing_date');
     }
 }
-

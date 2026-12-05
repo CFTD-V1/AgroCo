@@ -20,22 +20,22 @@ class AdminController extends Controller
 
         return response()->json([
             'totals' => [
-                'users'             => User::count(),
-                'admins'            => User::where('is_admin', true)->count(),
-                'soil_analyses'     => SoilAnalysis::count(),
-                'fertilizer_plans'  => FertilizerPlan::count(),
+                'users' => User::count(),
+                'admins' => User::where('is_admin', true)->count(),
+                'soil_analyses' => SoilAnalysis::count(),
+                'fertilizer_plans' => FertilizerPlan::count(),
             ],
             'recent' => [
-                'users_week'             => User::where('created_at', '>=', $weekAgo)->count(),
-                'soil_analyses_week'     => SoilAnalysis::where('created_at', '>=', $weekAgo)->count(),
-                'fertilizer_plans_week'  => FertilizerPlan::where('created_at', '>=', $weekAgo)->count(),
-                'soil_analyses_month'    => SoilAnalysis::where('created_at', '>=', $monthAgo)->count(),
+                'users_week' => User::where('created_at', '>=', $weekAgo)->count(),
+                'soil_analyses_week' => SoilAnalysis::where('created_at', '>=', $weekAgo)->count(),
+                'fertilizer_plans_week' => FertilizerPlan::where('created_at', '>=', $weekAgo)->count(),
+                'soil_analyses_month' => SoilAnalysis::where('created_at', '>=', $monthAgo)->count(),
                 'fertilizer_plans_month' => FertilizerPlan::where('created_at', '>=', $monthAgo)->count(),
             ],
             'series' => [
-                'users_last_14_days'    => $this->dailySeries(User::class, 14),
+                'users_last_14_days' => $this->dailySeries(User::class, 14),
                 'analyses_last_14_days' => $this->dailySeries(SoilAnalysis::class, 14),
-                'plans_last_14_days'    => $this->dailySeries(FertilizerPlan::class, 14),
+                'plans_last_14_days' => $this->dailySeries(FertilizerPlan::class, 14),
             ],
         ]);
     }
@@ -68,9 +68,9 @@ class AdminController extends Controller
         $data = $this->validateUserPayload($request);
 
         $user = User::create(array_merge($data, [
-            'password'            => $data['password'] ?? $data['documento_identidad'],
-            'must_change_password'=> $request->boolean('must_change_password', true),
-            'api_token'           => $this->generateApiToken(),
+            'password' => $data['password'] ?? $data['documento_identidad'],
+            'must_change_password' => $request->boolean('must_change_password', true),
+            'api_token' => $this->generateApiToken(),
         ]));
 
         return response()->json($user->fresh(['lots', 'soilAnalyses']), 201);
@@ -98,6 +98,7 @@ class AdminController extends Controller
         }
 
         $user->delete();
+
         return response()->json(['message' => 'Usuario eliminado']);
     }
 
@@ -156,13 +157,13 @@ class AdminController extends Controller
     private function validateUserPayload(Request $request, ?int $userId = null): array
     {
         return $request->validate([
-            'primer_nombre'       => ['required', 'string', 'max:100'],
-            'segundo_nombre'      => ['nullable', 'string', 'max:100'],
-            'primer_apellido'     => ['required', 'string', 'max:100'],
-            'segundo_apellido'    => ['nullable', 'string', 'max:100'],
-            'ocupacion'           => ['required', 'string', 'max:100'],
-            'telefono'            => ['required', 'string', 'max:20'],
-            'tipo_documento'      => ['required', 'string', 'in:CC,CE,TI,PAS,NIT'],
+            'primer_nombre' => ['required', 'string', 'max:100'],
+            'segundo_nombre' => ['nullable', 'string', 'max:100'],
+            'primer_apellido' => ['required', 'string', 'max:100'],
+            'segundo_apellido' => ['nullable', 'string', 'max:100'],
+            'ocupacion' => ['required', 'string', 'max:100'],
+            'telefono' => ['required', 'string', 'max:20'],
+            'tipo_documento' => ['required', 'string', 'in:CC,CE,TI,PAS,NIT'],
             'documento_identidad' => [
                 'required',
                 'string',
@@ -171,20 +172,20 @@ class AdminController extends Controller
                     ->where(fn ($q) => $q->where('tipo_documento', $request->input('tipo_documento')))
                     ->ignore($userId),
             ],
-            'email'               => [
+            'email' => [
                 'nullable',
                 'email',
                 'max:150',
                 Rule::unique('users', 'email')->ignore($userId),
             ],
-            'username'            => [
+            'username' => [
                 'nullable',
                 'string',
                 'max:120',
                 Rule::unique('users', 'username')->ignore($userId),
             ],
-            'password'            => ['nullable', 'string', 'min:6'],
-            'is_admin'            => ['boolean'],
+            'password' => ['nullable', 'string', 'min:6'],
+            'is_admin' => ['boolean'],
         ]);
     }
 

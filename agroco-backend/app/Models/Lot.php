@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Lot extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'user_id',
         'name',
@@ -22,7 +23,7 @@ class Lot extends Model
     ];
 
     protected $casts = [
-        'location'    => 'array',
+        'location' => 'array',
         'sowing_date' => 'date',
     ];
 

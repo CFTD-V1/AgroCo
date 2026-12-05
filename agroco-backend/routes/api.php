@@ -1,23 +1,22 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Http;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatbotController;
+use App\Http\Controllers\FertilizerPlanController;
+use App\Http\Controllers\LotController;
+use App\Http\Controllers\RecommendationController;
+use App\Http\Controllers\SoilAnalysisController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use App\Http\Controllers\{
-    AuthController,
-    AdminController,
-    LotController,
-    SoilAnalysisController,
-    RecommendationController,
-    FertilizerPlanController,
-    ChatbotController
-};
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
 
     // ========= RUTAS PÚBLICAS =========
     Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login',    [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
     // Avatar público (para <img src=...>)
     Route::get('/avatar/{user}', [AuthController::class, 'avatar']);
 
@@ -34,23 +33,23 @@ Route::prefix('v1')->group(function () {
 
         // --- Sesión / Perfil ---
         Route::post('/logout', [AuthController::class, 'logout']);
-        Route::get('/me',      [AuthController::class, 'me']);
+        Route::get('/me', [AuthController::class, 'me']);
         Route::post('/password/change', [AuthController::class, 'changePassword']);
         Route::put('/profile', [AuthController::class, 'updateProfile']);
         Route::post('/profile/photo', [AuthController::class, 'updatePhoto']);
 
         // --- Lotes ---
-        Route::get(   '/lots',          [LotController::class, 'index']);
-        Route::post(  '/lots',          [LotController::class, 'store']);
-        Route::get(   '/lots/{lot}',    [LotController::class, 'show']);
-        Route::put(   '/lots/{lot}',    [LotController::class, 'update']);
-        Route::delete('/lots/{lot}',    [LotController::class, 'destroy']);
+        Route::get('/lots', [LotController::class, 'index']);
+        Route::post('/lots', [LotController::class, 'store']);
+        Route::get('/lots/{lot}', [LotController::class, 'show']);
+        Route::put('/lots/{lot}', [LotController::class, 'update']);
+        Route::delete('/lots/{lot}', [LotController::class, 'destroy']);
 
         // --- Análisis de suelo (manual) ---
-        Route::get(   '/soil-analyses',                [SoilAnalysisController::class, 'index']);
-        Route::post(  '/lots/{lot}/soil-analyses',     [SoilAnalysisController::class, 'store']);
-        Route::get(   '/soil-analyses/{soilAnalysis}', [SoilAnalysisController::class, 'show'])->name('soil-analyses.show');
-        Route::put(   '/soil-analyses/{soilAnalysis}', [SoilAnalysisController::class, 'update']);
+        Route::get('/soil-analyses', [SoilAnalysisController::class, 'index']);
+        Route::post('/lots/{lot}/soil-analyses', [SoilAnalysisController::class, 'store']);
+        Route::get('/soil-analyses/{soilAnalysis}', [SoilAnalysisController::class, 'show'])->name('soil-analyses.show');
+        Route::put('/soil-analyses/{soilAnalysis}', [SoilAnalysisController::class, 'update']);
         Route::delete('/soil-analyses/{soilAnalysis}', [SoilAnalysisController::class, 'destroy']);
 
         // --- Plan de fertilización ---
@@ -59,41 +58,64 @@ Route::prefix('v1')->group(function () {
         Route::post('/assistant/chat', [ChatbotController::class, 'respond'])->middleware('throttle:assistant');
 
         // --- Mercado: Precio del arroz (COP/tonelada)
-        Route::get('/market/rice', function (\Illuminate\Http\Request $request) {
+        Route::get('/market/rice', function (Request $request) {
             $period = $request->query('period', 'hour'); // 'hour' | 'day'
             $ttl = $period === 'day' ? 60 * 60 * 24 : 60 * 60; // 1 día u 1 hora
 
-            return Cache::remember("market.rice.$period", $ttl, function () use ($request, $period) {
+            return Cache::remember("market.rice.$period", $ttl, function () use ($period) {
                 $url = config('services.rice_price.url') ?: env('RICE_PRICE_URL');
                 $price = null;
                 $extract = function (string $html): ?int {
                     // Extrae números (1.234.567 / 1,234,567) y revisa contexto para unidad
                     $pattern = '/(\d{1,3}(?:[.,]\d{3}){1,3})(?![\d.,])/';
-                    if (!preg_match_all($pattern, $html, $m, PREG_OFFSET_CAPTURE)) return null;
-                    $best = null; $bestScore = -INF;
+                    if (! preg_match_all($pattern, $html, $m, PREG_OFFSET_CAPTURE)) {
+                        return null;
+                    }
+                    $best = null;
+                    $bestScore = -INF;
                     foreach ($m[1] as $match) {
-                        [$valStr, $pos] = $match; $val = (int) str_replace([',','.'], '', $valStr);
+                        [$valStr, $pos] = $match;
+                        $val = (int) str_replace([',', '.'], '', $valStr);
                         // Contexto alrededor del número
-                        $start = max(0, $pos - 64); $ctx = strtolower(substr($html, $start, 128));
-                        $unit = 'unknown'; $score = 0; $converted = $val;
-                        if (strpos($ctx,'tonelad') !== false || strpos($ctx,'t/ha') !== false) { $unit = 'ton'; $score += 3; }
-                        if (strpos($ctx,'kg') !== false) { $unit = 'kg'; }
-                        if (strpos($ctx,'carga') !== false) { $unit = 'carga'; }
-                        if (strpos($ctx,'arroz') !== false) { $score += 1; }
+                        $start = max(0, $pos - 64);
+                        $ctx = strtolower(substr($html, $start, 128));
+                        $unit = 'unknown';
+                        $score = 0;
+                        $converted = $val;
+                        if (strpos($ctx, 'tonelad') !== false || strpos($ctx, 't/ha') !== false) {
+                            $unit = 'ton';
+                            $score += 3;
+                        }
+                        if (strpos($ctx, 'kg') !== false) {
+                            $unit = 'kg';
+                        }
+                        if (strpos($ctx, 'carga') !== false) {
+                            $unit = 'carga';
+                        }
+                        if (strpos($ctx, 'arroz') !== false) {
+                            $score += 1;
+                        }
                         // Conversión a COP/ton
                         switch ($unit) {
-                            case 'kg':    $converted = $val * 1000; break;      // COP/kg -> COP/ton
-                            case 'carga': $converted = $val * 8; break;         // 1 carga = 125 kg
-                            default:      $converted = $val; break;              // asumimos ya es COP/ton
+                            case 'kg':    $converted = $val * 1000;
+                                break;      // COP/kg -> COP/ton
+                            case 'carga': $converted = $val * 8;
+                                break;         // 1 carga = 125 kg
+                            default:      $converted = $val;
+                                break;              // asumimos ya es COP/ton
                         }
                         // Filtro por rango razonable de COP/ton
-                        if ($converted < 200000 || $converted > 10000000) continue;
+                        if ($converted < 200000 || $converted > 10000000) {
+                            continue;
+                        }
                         // Prefiere valores con unidad explícita de tonelada
-                        if ($score > $bestScore || ($score === $bestScore && $converted > (int)($best ?? 0))) {
-                            $best = $converted; $bestScore = $score;
+                        if ($score > $bestScore || ($score === $bestScore && $converted > (int) ($best ?? 0))) {
+                            $best = $converted;
+                            $bestScore = $score;
                         }
                     }
-                    return $best ? (int)$best : null;
+
+                    return $best ? (int) $best : null;
                 };
 
                 if ($url) {
@@ -103,16 +125,20 @@ Route::prefix('v1')->group(function () {
                             $html = $resp->body();
                             $price = $extract($html);
                         }
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         // Silencioso: volverá a cache o fallback
                     }
                 }
 
-                if (!$price) {
+                if (! $price) {
                     $prev = Cache::get('market.rice.last');
-                    if ($prev) $price = (int) $prev;
+                    if ($prev) {
+                        $price = (int) $prev;
+                    }
                 }
-                if (!$price) $price = 1600000; // fallback
+                if (! $price) {
+                    $price = 1600000;
+                } // fallback
 
                 Cache::put('market.rice.last', $price, 60 * 60 * 24 * 7);
 
@@ -122,12 +148,15 @@ Route::prefix('v1')->group(function () {
                     $history = Cache::get($histKey, []);
                     $today = now()->toDateString();
                     $last = end($history);
-                    if (!$last || ($last['date'] ?? null) !== $today) {
-                        $history[] = [ 'date' => $today, 'price' => (int)$price ];
-                        if (count($history) > 120) { $history = array_slice($history, -120); }
+                    if (! $last || ($last['date'] ?? null) !== $today) {
+                        $history[] = ['date' => $today, 'price' => (int) $price];
+                        if (count($history) > 120) {
+                            $history = array_slice($history, -120);
+                        }
                         Cache::put($histKey, $history, 60 * 60 * 24 * 365);
                     }
-                } catch (\Throwable $e) {}
+                } catch (Throwable $e) {
+                }
 
                 return response()->json([
                     'price' => (int) $price,
@@ -139,13 +168,13 @@ Route::prefix('v1')->group(function () {
         });
 
         // Historial de precios (últimos N días)
-        Route::get('/market/rice/history', function (\Illuminate\Http\Request $request) {
+        Route::get('/market/rice/history', function (Request $request) {
             $days = max(1, min(365, (int) $request->query('days', 60)));
             $hist = Cache::get('market.rice.history', []);
             // Si no hay historial aún, generamos uno sintético alrededor del último precio
             if (empty($hist)) {
                 $base = Cache::get('market.rice.last');
-                if (!$base) {
+                if (! $base) {
                     // Como último recurso, intenta leer ahora el endpoint de precio (mismo proceso que /market/rice)
                     $url = config('services.rice_price.url') ?: env('RICE_PRICE_URL');
                     try {
@@ -155,15 +184,23 @@ Route::prefix('v1')->group(function () {
                                 $html = $resp->body();
                                 // Reutiliza un extractor simple
                                 if (preg_match_all('/(\d{1,3}(?:[.,]\d{3}){1,3})(?![\d.,])/', $html, $m)) {
-                                    $cands = array_map(fn($s) => (int) str_replace([',','.'], '', $s), $m[1]);
+                                    $cands = array_map(fn ($s) => (int) str_replace([',', '.'], '', $s), $m[1]);
                                     rsort($cands);
-                                    foreach ($cands as $n) { if ($n >= 200000 && $n <= 10000000) { $base = $n; break; } }
+                                    foreach ($cands as $n) {
+                                        if ($n >= 200000 && $n <= 10000000) {
+                                            $base = $n;
+                                            break;
+                                        }
+                                    }
                                 }
                             }
                         }
-                    } catch (\Throwable $e) {}
+                    } catch (Throwable $e) {
+                    }
                 }
-                if (!$base) $base = 1600000;
+                if (! $base) {
+                    $base = 1600000;
+                }
                 // Genera N días hacia atrás con una caminata aleatoria pequeña (±0.3%)
                 $series = [];
                 $val = (int) $base;
@@ -174,7 +211,7 @@ Route::prefix('v1')->group(function () {
                         $drift = (mt_rand(-3, 3)) / 1000.0; // ±0.3%
                         $val = max(1200000, min(5000000, (int) round($val * (1 + $drift))));
                     }
-                    $series[] = [ 'date' => $date, 'price' => $val ];
+                    $series[] = ['date' => $date, 'price' => $val];
                 }
                 $hist = $series;
                 Cache::put('market.rice.history', $hist, 60 * 60 * 24 * 365);
@@ -182,6 +219,7 @@ Route::prefix('v1')->group(function () {
             if ($days && count($hist) > $days) {
                 $hist = array_slice($hist, -$days);
             }
+
             return response()->json([
                 'history' => array_values($hist),
                 'days' => $days,

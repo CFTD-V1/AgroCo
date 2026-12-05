@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use PHPUnit\Framework\Attributes\Test;
 use App\Models\Lot;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class SoilAnalysisValidationTest extends TestCase
@@ -23,7 +23,7 @@ class SoilAnalysisValidationTest extends TestCase
 
         $response = $this->postJson("/api/v1/lots/{$lot->id}/soil-analyses", [
             'yield_target_t_ha' => 8,
-            'p_mgkg'            => 500,
+            'p_mgkg' => 500,
         ]);
 
         $response->assertStatus(422);
@@ -40,11 +40,11 @@ class SoilAnalysisValidationTest extends TestCase
 
         $response = $this->postJson("/api/v1/lots/{$lot->id}/soil-analyses", [
             'yield_target_t_ha' => 8,
-            'ph'                => 5.4,
-            'cec_cmol'          => 15,
-            'mo_percent'        => 1.8,
-            'ec_dS_m'           => 0.35,
-            'na_cmol'           => 0.12,
+            'ph' => 5.4,
+            'cec_cmol' => 15,
+            'mo_percent' => 1.8,
+            'ec_dS_m' => 0.35,
+            'na_cmol' => 0.12,
         ]);
 
         $response->assertCreated();
@@ -53,12 +53,12 @@ class SoilAnalysisValidationTest extends TestCase
         $response->assertJsonPath('data.materia_organica_pct', 1.8);
 
         $this->assertDatabaseHas('soil_analyses', [
-            'lot_id'     => $lot->id,
-            'ph'         => 5.4,
-            'cec_cmol'   => 15,
+            'lot_id' => $lot->id,
+            'ph' => 5.4,
+            'cec_cmol' => 15,
             'mo_percent' => 1.8,
-            'ec_dS_m'    => 0.35,
-            'na_cmol'    => 0.12,
+            'ec_dS_m' => 0.35,
+            'na_cmol' => 0.12,
         ]);
     }
 
@@ -72,8 +72,8 @@ class SoilAnalysisValidationTest extends TestCase
 
         $response = $this->postJson("/api/v1/lots/{$lot->id}/soil-analyses", [
             'yield_target_t_ha' => 8,
-            'ph'                => 14,
-            'cec_cmol'          => 0,
+            'ph' => 14,
+            'cec_cmol' => 0,
         ]);
 
         $response->assertStatus(422);
@@ -101,4 +101,3 @@ class SoilAnalysisValidationTest extends TestCase
         $response->assertStatus(422);
     }
 }
-

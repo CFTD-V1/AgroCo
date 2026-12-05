@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +25,7 @@ return new class extends Migration
 
         DB::table('users')->whereIn('id', $ids)->update(['is_admin' => false]);
         DB::table('personal_access_tokens')
-            ->where('tokenable_type', \App\Models\User::class)
+            ->where('tokenable_type', User::class)
             ->whereIn('tokenable_id', $ids)
             ->delete();
     }

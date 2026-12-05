@@ -16,7 +16,7 @@ return [
                 'como funciona', 'como funciona el sistema', 'como funciona la app', 'como funciona el aplicativo',
                 'como usar', 'para que sirve',
                 'que hace la app', 'explicame la app', 'que es agroco',
-                'manual', 'ayuda general', 'como me ayuda'
+                'manual', 'ayuda general', 'como me ayuda',
             ],
             'responses' => [
                 'AGROCO te ayuda a organizar tus lotes, registrar los análisis de suelo y generar planes de fertilización en PDF listos para compartir. Todo gira alrededor de tres pasos: crear lotes, registrar análisis y generar el plan.',
@@ -24,14 +24,14 @@ return [
                 'La aplicación conecta tus datos de suelo con una guía nutricional de arroz. Tú ingresas la información de tus lotes y análisis, y el sistema te devuelve recomendaciones claras y un plan descargable.',
             ],
             'follow_up' => [
-                'Si quieres, dime si deseas que te explique primero lotes, análisis o planes y vamos paso a paso.'
+                'Si quieres, dime si deseas que te explique primero lotes, análisis o planes y vamos paso a paso.',
             ],
         ],
 
         'getting_started' => [
             'keywords' => [
                 'que debo hacer primero', 'por donde empiezo', 'primer paso',
-                'como empezar', 'que hago primero', 'iniciar en la app'
+                'como empezar', 'que hago primero', 'iniciar en la app',
             ],
             'responses' => [
                 'El primer paso es crear al menos un lote con su nombre y área. Luego registras un análisis de suelo para ese lote y, por último, generas el plan de fertilización. Con esos tres pasos ya tienes todo el flujo básico.',
@@ -39,7 +39,7 @@ return [
                 'Primero: registra tus lotes. Segundo: ingresa los análisis de suelo de laboratorio. Tercero: genera los planes de fertilización. Si me dices en qué paso estás, te guío con más detalle.',
             ],
             'follow_up' => [
-                '¿Quieres que te envíe los pasos detallados para crear un lote nuevo ahora mismo?'
+                '¿Quieres que te envíe los pasos detallados para crear un lote nuevo ahora mismo?',
             ],
         ],
 
@@ -130,7 +130,7 @@ return [
         'plan_generation' => [
             'keywords' => [
                 'plan', 'fertilizacion', 'fertilización', 'generar plan', 'recomendacion', 'recomendación',
-                'descargar pdf', 'descargo el pdf', 'como descargo el pdf', 'donde esta el pdf', 'pdf del plan'
+                'descargar pdf', 'descargo el pdf', 'como descargo el pdf', 'donde esta el pdf', 'pdf del plan',
             ],
             'responses' => [
                 'Una vez registres el análisis, abre la tarjeta y pulsa "Generar plan". Calculamos las dosis y te preparamos el PDF con recomendaciones por hectárea.',
@@ -145,7 +145,7 @@ return [
                 'para que sirven los fertilizantes', 'para que sirve ese fertilizante',
                 'que es la urea', 'para que sirve la urea',
                 'para que sirve el dap', 'para que sirve el kcl',
-                'fuentes de nutrientes', 'que significan los productos del plan'
+                'fuentes de nutrientes', 'que significan los productos del plan',
             ],
             'responses' => [
                 'Cada fertilizante del plan aporta nutrientes específicos: la urea aporta Nitrógeno (N) para el crecimiento de la planta; el DAP aporta N y sobre todo Fósforo (P₂O₅) para raíces y macollamiento; el KCl aporta Potasio (K₂O) para llenado de grano y resistencia al acame; el sulfato de amonio aporta Nitrógeno y Azufre (S); y las enmiendas como yeso, cal o dolomita ayudan a corregir Ca y Mg y mejorar la estructura del suelo.',
@@ -180,4 +180,3 @@ return [
         '¿Te refieres a registro, análisis, plan o almacenamiento? Dame una pista y te respondo mejor.',
     ],
 ];
-

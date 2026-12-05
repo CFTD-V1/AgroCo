@@ -77,12 +77,12 @@ class FertilizerPlan extends Model
         'use_mn_foliar' => 'boolean',
 
         // JSON
-        'split'        => 'array',
-        'phases'       => 'array',
-        'nutrients'    => 'array',
-        'schedule'     => 'array',
+        'split' => 'array',
+        'phases' => 'array',
+        'nutrients' => 'array',
+        'schedule' => 'array',
         'observations' => 'array',
-        'summary'      => 'array',
+        'summary' => 'array',
     ];
 
     // Cada plan pertenece a un análisis de suelo
