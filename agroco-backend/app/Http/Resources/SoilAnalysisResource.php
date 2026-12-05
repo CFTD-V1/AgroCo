@@ -17,6 +17,7 @@ class SoilAnalysisResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'uuid' => $this->uuid, // identificador público estable (el id numérico se retirará)
             'lote_id' => $this->lot_id,
             'fecha_muestreo' => optional($this->sampled_at)->toDateString(),
             'meta_rendimiento_t_ha' => $this->yield_target_t_ha !== null ? (float) $this->yield_target_t_ha : null,

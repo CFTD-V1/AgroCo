@@ -14,6 +14,7 @@ class LotResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'uuid' => $this->uuid, // identificador público estable (el id numérico se retirará)
             'usuario_id' => $this->user_id,
             'nombre' => $this->name,
             'cultivo' => $this->crop,                                // p.ej. "arroz"

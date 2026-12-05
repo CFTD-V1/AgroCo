@@ -2,14 +2,26 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string $uuid identificador público (UUIDv7 en registros nuevos)
+ * @property int $tenant_id empresa dueña del registro; nunca cambia
+ */
 class Lot extends Model
 {
-    use HasFactory;
+    use BelongsToTenant, HasFactory, HasUuids;
+
+    /** El id interno sigue siendo bigint; uuid es el identificador público. */
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
 
     protected $fillable = [
         'user_id',

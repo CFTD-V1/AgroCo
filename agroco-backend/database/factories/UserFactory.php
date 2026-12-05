@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -45,6 +46,21 @@ class UserFactory extends Factory
             'api_token' => Str::random(60),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /** Todo usuario de prueba es miembro de la empresa por defecto, como al registrarse. */
+    public function configure(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->joinTenant(Tenant::default()));
+    }
+
+    /** Usuario miembro de una empresa concreta (en lugar de la empresa por defecto). */
+    public function inTenant(Tenant $tenant): static
+    {
+        return $this->afterCreating(function (User $user) use ($tenant) {
+            $user->memberships()->delete();
+            $user->joinTenant($tenant);
+        });
     }
 
     public function unverified(): static

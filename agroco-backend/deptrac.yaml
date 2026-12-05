@@ -41,6 +41,13 @@ deptrac:
     - name: Exception
       collectors:
         - { type: classLike, value: '^App\\Exceptions\\.*' }
+    # Multiempresa: núcleo (contexto, scope, trait) sin HTTP; sus middleware aparte
+    - name: Tenancy
+      collectors:
+        - { type: classLike, value: '^App\\Tenancy\\(?!ResolveTenant$|BypassTenancy$).*' }
+    - name: TenancyHttp
+      collectors:
+        - { type: classLike, value: '^App\\Tenancy\\(ResolveTenant|BypassTenancy)$' }
     # Capa externa: lo que es propio de HTTP en Laravel
     - name: LaravelHttp
       collectors:
@@ -48,16 +55,18 @@ deptrac:
         - { type: classLike, value: '^Illuminate\\Routing\\.*' }
         - { type: classLike, value: '^Illuminate\\Foundation\\Http\\.*' }
   ruleset:
-    Controller: [Request, Resource, Service, Model, Mail, LaravelHttp]
+    Controller: [Request, Resource, Service, Model, Mail, Tenancy, LaravelHttp]
     Request: [Model, LaravelHttp]
     Resource: [Model, LaravelHttp]
     Middleware: [Model, Provider, LaravelHttp]   # RouteServiceProvider::HOME (esqueleto de Laravel)
-    HttpKernel: [Middleware, LaravelHttp]
+    HttpKernel: [Middleware, TenancyHttp, LaravelHttp]
     Service: [Model]          # la lógica de negocio no conoce HTTP
-    Model: []                 # los modelos no dependen de otras capas de la app
+    Model: [Tenancy]          # solo el trait de multiempresa
     Policy: [Model]
     Mail: [Model]
     Console: [Model, Service]
-    Provider: [Model, Policy, LaravelHttp]
+    Provider: [Model, Policy, Tenancy, LaravelHttp]
     Exception: [LaravelHttp]
+    Tenancy: [Model]          # el aislamiento no conoce HTTP
+    TenancyHttp: [Tenancy, Model, LaravelHttp]
     LaravelHttp: ~

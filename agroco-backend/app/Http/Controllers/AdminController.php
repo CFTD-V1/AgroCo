@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\FertilizerPlan;
 use App\Models\SoilAnalysis;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -67,11 +68,12 @@ class AdminController extends Controller
     {
         $data = $this->validateUserPayload($request);
 
-        $user = User::create(array_merge($data, [
+        // Hasta que exista la administración por empresa, el operador crea usuarios en la empresa por defecto.
+        $user = DB::transaction(fn () => tap(User::create(array_merge($data, [
             'password' => $data['password'] ?? $data['documento_identidad'],
             'must_change_password' => $request->boolean('must_change_password', true),
             'api_token' => $this->generateApiToken(),
-        ]));
+        ])), fn (User $u) => $u->joinTenant(Tenant::default())));
 
         return response()->json($user->fresh(['lots', 'soilAnalyses']), 201);
     }

@@ -29,7 +29,7 @@ Route::prefix('v1')->group(function () {
         ->name('fert-plans.download');
 
     // ========= RUTAS PROTEGIDAS =========
-    Route::middleware(['auth:sanctum'])->group(function () {
+    Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
 
         // --- Sesión / Perfil ---
         Route::post('/logout', [AuthController::class, 'logout']);
@@ -228,7 +228,8 @@ Route::prefix('v1')->group(function () {
         });
 
         // ========= ADMIN =========
-        Route::middleware(['admin'])->prefix('admin')->group(function () {
+        // Operador de plataforma: ve todas las empresas (bypass explícito, después de verificar admin).
+        Route::middleware(['admin', 'tenancy.bypass'])->prefix('admin')->group(function () {
             Route::get('/summary', [AdminController::class, 'summary']);
 
             Route::get('/users', [AdminController::class, 'users']);
