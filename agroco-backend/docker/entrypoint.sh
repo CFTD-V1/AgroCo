@@ -12,4 +12,4 @@ php artisan config:clear >/dev/null
 
 # Varios workers para que el servidor embebido atienda peticiones en paralelo
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
-exec php artisan serve --host=0.0.0.0 --port=8000
+exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload

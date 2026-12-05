@@ -1,13 +1,14 @@
-import { Component, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-animated-background',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-animated-background',
+    imports: [CommonModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
     <div class="animated-bg" aria-hidden>
-      <div *ngFor="let leaf of leaves()" class="leaf" [ngStyle]="{
+      @for (leaf of leaves(); track leaf) {
+<div class="leaf" [ngStyle]="{
         left: leaf.left + '%',
         top: leaf.top + '%',
         width: leaf.size + 'px',
@@ -16,7 +17,9 @@ import { CommonModule } from '@angular/common';
         animationDelay: leaf.delay + 's',
         transform: 'rotate(' + leaf.rotate + 'deg)'
       }"></div>
-      <div *ngFor="let bubble of bubbles()" class="bubble" [ngStyle]="{
+      }
+      @for (bubble of bubbles(); track bubble) {
+<div class="bubble" [ngStyle]="{
         left: bubble.left + '%',
         bottom: bubble.bottom + 'px',
         width: bubble.size + 'px',
@@ -24,8 +27,9 @@ import { CommonModule } from '@angular/common';
         animationDuration: bubble.duration + 's',
         animationDelay: bubble.delay + 's'
       }"></div>
+      }
     </div>
-  `
+    `
 })
 export class AnimatedBackgroundComponent implements OnInit, OnDestroy {
   leaves = signal<{left:number;top:number;size:number;duration:number;delay:number;rotate:number}[]>([]);

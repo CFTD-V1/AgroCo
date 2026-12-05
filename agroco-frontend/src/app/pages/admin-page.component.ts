@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminService } from '../services/admin.service';
@@ -39,10 +39,9 @@ function defaultUserForm() {
 }
 
 @Component({
-  standalone: true,
-  selector: 'app-admin-page',
-  imports: [CommonModule, FormsModule, BarHeightCapPipe],
-  template: `
+    selector: 'app-admin-page',
+    imports: [CommonModule, FormsModule, BarHeightCapPipe],
+    template: `
     <section class="hero-shell admin-hero">
       <div class="hero-copy">
         <span class="tagline">Panel administrador</span>
@@ -50,63 +49,69 @@ function defaultUserForm() {
         <p class="hero-subtitle">Controla cuentas, revisa análisis y planes y obtén métricas rápidas del uso de AgroCo.</p>
       </div>
     </section>
-
+    
     <section class="stat-section">
-      <div class="stat-grid" *ngIf="summary(); else statSkeleton">
-        <div class="stat-card">
-          <div class="stat-label">Usuarios</div>
-          <div class="stat-value">{{ summary()!.totals.users }}</div>
-          <div class="stat-sub">+{{ summary()!.recent.users_week }} en 7 días</div>
+      @if (summary()) {
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Usuarios</div>
+            <div class="stat-value">{{ summary()!.totals.users }}</div>
+            <div class="stat-sub">+{{ summary()!.recent.users_week }} en 7 días</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Admins</div>
+            <div class="stat-value">{{ summary()!.totals.admins }}</div>
+            <div class="stat-sub">Accesos elevados activos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Análisis de suelo</div>
+            <div class="stat-value">{{ summary()!.totals.soil_analyses }}</div>
+            <div class="stat-sub">{{ summary()!.recent.soil_analyses_week }} en los últimos 7 días</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Planes de fertilización</div>
+            <div class="stat-value">{{ summary()!.totals.fertilizer_plans }}</div>
+            <div class="stat-sub">{{ summary()!.recent.fertilizer_plans_week }} en los últimos 7 días</div>
+          </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Admins</div>
-          <div class="stat-value">{{ summary()!.totals.admins }}</div>
-          <div class="stat-sub">Accesos elevados activos</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Análisis de suelo</div>
-          <div class="stat-value">{{ summary()!.totals.soil_analyses }}</div>
-          <div class="stat-sub">{{ summary()!.recent.soil_analyses_week }} en los últimos 7 días</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Planes de fertilización</div>
-          <div class="stat-value">{{ summary()!.totals.fertilizer_plans }}</div>
-          <div class="stat-sub">{{ summary()!.recent.fertilizer_plans_week }} en los últimos 7 días</div>
-        </div>
-      </div>
-      <ng-template #statSkeleton>
+      } @else {
         <div class="stat-grid">
           <div class="stat-card skeleton" aria-hidden="true"></div>
           <div class="stat-card skeleton" aria-hidden="true"></div>
           <div class="stat-card skeleton" aria-hidden="true"></div>
           <div class="stat-card skeleton" aria-hidden="true"></div>
         </div>
-      </ng-template>
+      }
     </section>
-
+    
     <!-- Gráfico de crecimiento de usuarios -->
-    <section class="chart-card" *ngIf="usersSeries().length">
-      <div class="chart-header">
-        <div>
-          <div class="panel-title">Crecimiento de usuarios (14 días)</div>
-          <div class="panel-sub">Usuarios nuevos por día</div>
-        </div>
-      </div>
-      <div class="bar-chart">
-        <div class="bar-row" [style.minWidth.px]="usersSeries().length * 28">
-          <div
-            *ngFor="let p of usersSeries(); let i = index"
-            class="bar"
-            [style.height.%]="(p.count === 0 ? 8 : 15 + ((p.count / maxUsersCount) * 65)) | barHeightCap"
-            [attr.title]="(p.date | date:'dd/MM') + ': ' + p.count + ' usuarios'"
-          >
-            <span class="bar-tip">{{ p.count }}</span>
-            <span class="bar-label" *ngIf="i === 0 || i === usersSeries().length - 1 || i % 4 === 0">{{ p.date | date:'dd/MM' }}</span>
+    @if (usersSeries().length) {
+      <section class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="panel-title">Crecimiento de usuarios (14 días)</div>
+            <div class="panel-sub">Usuarios nuevos por día</div>
           </div>
         </div>
-      </div>
-    </section>
-
+        <div class="bar-chart">
+          <div class="bar-row" [style.minWidth.px]="usersSeries().length * 28">
+            @for (p of usersSeries(); track p; let i = $index) {
+              <div
+                class="bar"
+                [style.height.%]="(p.count === 0 ? 8 : 15 + ((p.count / maxUsersCount) * 65)) | barHeightCap"
+                [attr.title]="(p.date | date:'dd/MM') + ': ' + p.count + ' usuarios'"
+                >
+                <span class="bar-tip">{{ p.count }}</span>
+                @if (i === 0 || i === usersSeries().length - 1 || i % 4 === 0) {
+                  <span class="bar-label">{{ p.date | date:'dd/MM' }}</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+    
     <section class="panel-grid">
       <div class="panel-card analysis-card">
         <div class="panel-header">
@@ -189,7 +194,7 @@ function defaultUserForm() {
           </div>
         </form>
       </div>
-
+    
       <div class="panel-card analysis-card">
         <div class="panel-header">
           <div>
@@ -211,26 +216,32 @@ function defaultUserForm() {
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let u of users()">
-                <td>{{ formatName(u) }}</td>
-                <td>{{ u.tipo_documento }} {{ u.documento_identidad }}</td>
-                <td>{{ u.email || '—' }}</td>
-                <td>
-                  <span class="pill" [class.pill-admin]="u.is_admin" [class.pill-user]="!u.is_admin">{{ u.is_admin ? 'Admin' : 'Usuario' }}</span>
-                </td>
-                <td>
-                  <div class="mini-stat">{{ u.lots_count || 0 }} lotes</div>
-                  <div class="mini-stat">{{ u.soil_analyses_count || 0 }} análisis</div>
-                </td>
-                <td class="actions-cell">
-                  <button class="link-btn" type="button" [class.disabled]="u.is_admin" [disabled]="u.is_admin" (click)="editUser(u)">Editar</button>
-                  <button class="link-btn danger" type="button" [class.disabled]="u.is_admin" [disabled]="u.is_admin" (click)="openConfirm(u)">Eliminar</button>
-                </td>
-              </tr>
+              @for (u of users(); track u) {
+                <tr>
+                  <td>{{ formatName(u) }}</td>
+                  <td>{{ u.tipo_documento }} {{ u.documento_identidad }}</td>
+                  <td>{{ u.email || '—' }}</td>
+                  <td>
+                    <span class="pill" [class.pill-admin]="u.is_admin" [class.pill-user]="!u.is_admin">{{ u.is_admin ? 'Admin' : 'Usuario' }}</span>
+                  </td>
+                  <td>
+                    <div class="mini-stat">{{ u.lots_count || 0 }} lotes</div>
+                    <div class="mini-stat">{{ u.soil_analyses_count || 0 }} análisis</div>
+                  </td>
+                  <td class="actions-cell">
+                    <button class="link-btn" type="button" [class.disabled]="u.is_admin" [disabled]="u.is_admin" (click)="editUser(u)">Editar</button>
+                    <button class="link-btn danger" type="button" [class.disabled]="u.is_admin" [disabled]="u.is_admin" (click)="openConfirm(u)">Eliminar</button>
+                  </td>
+                </tr>
+              }
             </tbody>
           </table>
-          <div class="table-empty" *ngIf="!users().length && !loadingUsers()">No hay usuarios para mostrar.</div>
-          <div class="skeleton-row" *ngIf="loadingUsers()"></div>
+          @if (!users().length && !loadingUsers()) {
+            <div class="table-empty">No hay usuarios para mostrar.</div>
+          }
+          @if (loadingUsers()) {
+            <div class="skeleton-row"></div>
+          }
         </div>
         <div class="pager">
           <button class="btn btn-secondary" type="button" [disabled]="usersMeta().page <= 1 || loadingUsers()" (click)="loadUsers(usersMeta().page - 1)">Anterior</button>
@@ -239,7 +250,7 @@ function defaultUserForm() {
         </div>
       </div>
     </section>
-
+    
     <section class="panel-grid">
       <div class="panel-card">
         <div class="panel-header">
@@ -260,19 +271,25 @@ function defaultUserForm() {
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let a of analyses()">
-                <td>#{{ a.id }}</td>
-                <td>{{ a.lot?.name || '—' }}</td>
-                <td>{{ formatName(a.lot?.user) }}</td>
-                <td>{{ formatDate(a.sampled_at) }}</td>
-                <td>
-                  <span class="pill" [class.pill-admin]="!!a.plan">{{ a.plan ? 'Con plan' : 'Pendiente' }}</span>
-                </td>
-              </tr>
+              @for (a of analyses(); track a) {
+                <tr>
+                  <td>#{{ a.id }}</td>
+                  <td>{{ a.lot?.name || '—' }}</td>
+                  <td>{{ formatName($safeNavigationMigration(a.lot?.user)) }}</td>
+                  <td>{{ formatDate(a.sampled_at) }}</td>
+                  <td>
+                    <span class="pill" [class.pill-admin]="!!a.plan">{{ a.plan ? 'Con plan' : 'Pendiente' }}</span>
+                  </td>
+                </tr>
+              }
             </tbody>
           </table>
-          <div class="table-empty" *ngIf="!analyses().length && !loadingAnalyses()">Aún no hay registros.</div>
-          <div class="skeleton-row" *ngIf="loadingAnalyses()"></div>
+          @if (!analyses().length && !loadingAnalyses()) {
+            <div class="table-empty">Aún no hay registros.</div>
+          }
+          @if (loadingAnalyses()) {
+            <div class="skeleton-row"></div>
+          }
         </div>
         <div class="pager">
           <button class="btn btn-secondary" type="button" [disabled]="analysesMeta().page <= 1 || loadingAnalyses()" (click)="loadAnalyses(analysesMeta().page - 1)">Anterior</button>
@@ -280,7 +297,7 @@ function defaultUserForm() {
           <button class="btn btn-secondary" type="button" [disabled]="analysesMeta().page >= analysesMeta().last_page || loadingAnalyses()" (click)="loadAnalyses(analysesMeta().page + 1)">Siguiente</button>
         </div>
       </div>
-
+    
       <div class="panel-card">
         <div class="panel-header">
           <div>
@@ -300,19 +317,25 @@ function defaultUserForm() {
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let p of plans()">
-                <td>#{{ p.id }}</td>
-                <td>{{ formatName(p.soil_analysis?.lot?.user) }}</td>
-                <td>{{ p.soil_analysis?.lot?.name || '—' }}</td>
-                <td>{{ formatDate(p.created_at) }}</td>
-                <td>
-                  <span class="pill" [class.pill-admin]="p.use_zn_soil">{{ p.use_zn_soil ? 'Incluye' : 'No incluye' }}</span>
-                </td>
-              </tr>
+              @for (p of plans(); track p) {
+                <tr>
+                  <td>#{{ p.id }}</td>
+                  <td>{{ formatName($safeNavigationMigration(p.soil_analysis?.lot?.user)) }}</td>
+                  <td>{{ p.soil_analysis?.lot?.name || '—' }}</td>
+                  <td>{{ formatDate(p.created_at) }}</td>
+                  <td>
+                    <span class="pill" [class.pill-admin]="p.use_zn_soil">{{ p.use_zn_soil ? 'Incluye' : 'No incluye' }}</span>
+                  </td>
+                </tr>
+              }
             </tbody>
           </table>
-          <div class="table-empty" *ngIf="!plans().length && !loadingPlans()">Sin planes generados.</div>
-          <div class="skeleton-row" *ngIf="loadingPlans()"></div>
+          @if (!plans().length && !loadingPlans()) {
+            <div class="table-empty">Sin planes generados.</div>
+          }
+          @if (loadingPlans()) {
+            <div class="skeleton-row"></div>
+          }
         </div>
         <div class="pager">
           <button class="btn btn-secondary" type="button" [disabled]="plansMeta().page <= 1 || loadingPlans()" (click)="loadPlans(plansMeta().page - 1)">Anterior</button>
@@ -321,19 +344,22 @@ function defaultUserForm() {
         </div>
       </div>
     </section>
-
-    <div class="modal-backdrop" *ngIf="confirmUser()">
-      <div class="modal-card">
-        <div class="modal-title">Confirmar eliminación</div>
-        <p class="modal-text">¿Eliminar al usuario {{ formatName(confirmUser()) }}?</p>
-        <div class="modal-actions">
-          <button class="btn" type="button" (click)="confirmDelete()">Eliminar</button>
-          <button class="btn btn-secondary" type="button" (click)="closeConfirm()">Cancelar</button>
+    
+    @if (confirmUser()) {
+      <div class="modal-backdrop">
+        <div class="modal-card">
+          <div class="modal-title">Confirmar eliminación</div>
+          <p class="modal-text">¿Eliminar al usuario {{ formatName(confirmUser()) }}?</p>
+          <div class="modal-actions">
+            <button class="btn" type="button" (click)="confirmDelete()">Eliminar</button>
+            <button class="btn btn-secondary" type="button" (click)="closeConfirm()">Cancelar</button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .admin-hero { background: linear-gradient(120deg, #0f5132, #0c7c59); color:#fff; padding:24px; border-radius:20px; box-shadow:0 16px 40px rgba(12,124,89,0.35); margin-bottom:18px; }
     .hero-copy { max-width:820px; margin:0 auto; text-align:center; }
     .tagline { display:inline-flex; padding:6px 12px; background:rgba(255,255,255,0.16); border-radius:999px; font-weight:700; letter-spacing:.3px; }
@@ -424,7 +450,7 @@ function defaultUserForm() {
       80% { opacity: 1; }
       100% { transform: translateY(-120%); opacity: 0; }
     }
-  `],
+  `]
 })
 export class AdminPageComponent implements OnInit {
   summary = signal<Summary | null>(null);

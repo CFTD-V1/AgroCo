@@ -1,25 +1,28 @@
-import { Component, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, ChangeDetectionStrategy } from '@angular/core';
+
 import { ToastService } from '../services/toast.service';
 
 @Component({
-  selector: 'app-toast-container',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="toast-stack" *ngIf="toasts().length">
-      <div
-        *ngFor="let toast of toasts()"
-        class="toast"
-        [class.toast-success]="toast.type === 'success'"
-        [class.toast-error]="toast.type === 'error'"
-      >
-        <span>{{ toast.text }}</span>
-        <button type="button" (click)="dismiss(toast.id)" aria-label="Cerrar mensaje">&times;</button>
+    selector: 'app-toast-container',
+    imports: [],
+    template: `
+    @if (toasts().length) {
+      <div class="toast-stack">
+        @for (toast of toasts(); track toast) {
+          <div
+            class="toast"
+            [class.toast-success]="toast.type === 'success'"
+            [class.toast-error]="toast.type === 'error'"
+            >
+            <span>{{ toast.text }}</span>
+            <button type="button" (click)="dismiss(toast.id)" aria-label="Cerrar mensaje">&times;</button>
+          </div>
+        }
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .toast-stack {
       position: fixed;
       bottom: 24px;

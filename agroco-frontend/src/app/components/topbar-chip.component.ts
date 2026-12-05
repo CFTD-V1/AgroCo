@@ -1,29 +1,30 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { AuthService } from '../services/auth.service';
 
 @Component({
-  selector: 'app-topbar-chip',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <ng-container *ngIf="auth.token(); else guest">
+    selector: 'app-topbar-chip',
+    imports: [],
+    template: `
+    @if (auth.token()) {
       <div class="topbar-chip topbar-chip--icon-only" aria-label="Perfil de usuario">
         <span class="topbar-chip__icon">
-          <img
-            *ngIf="auth.user()?.avatar_url"
-            [src]="auth.user()!.avatar_url!"
-            alt="Foto de perfil"
-            (error)="imgError=true"
-            (load)="imgError=false"
-          />
-          <span *ngIf="!auth.user()?.avatar_url || imgError" class="avatar-initials">
-            {{ initials(auth.user()?.nombre_completo) }}
-          </span>
+          @if (auth.user()?.avatar_url) {
+            <img
+              [src]="auth.user()!.avatar_url!"
+              alt="Foto de perfil"
+              (error)="imgError=true"
+              (load)="imgError=false"
+              />
+          }
+          @if (!auth.user()?.avatar_url || imgError) {
+            <span class="avatar-initials">
+              {{ initials($safeNavigationMigration(auth.user()?.nombre_completo)) }}
+            </span>
+          }
         </span>
       </div>
-    </ng-container>
-    <ng-template #guest>
+    } @else {
       <div class="topbar-chip" aria-label="Estado del campo">
         <span class="topbar-chip__icon">
           <img src="assets/3425929.jpg" alt="" />
@@ -33,9 +34,10 @@ import { AuthService } from '../services/auth.service';
           <small>Datos al día para decidir</small>
         </div>
       </div>
-    </ng-template>
-  `,
-  styles: [`
+    }
+    `,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .topbar-chip {
       display: inline-flex;
       align-items: center;

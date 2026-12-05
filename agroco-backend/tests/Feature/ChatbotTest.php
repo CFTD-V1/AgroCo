@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\Models\Lot;
 use App\Models\SoilAnalysis;
 use App\Models\User;
@@ -13,7 +14,7 @@ class ChatbotTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function it_returns_a_personalized_tip_for_authenticated_users(): void
     {
         $user = User::factory()->create([
@@ -36,7 +37,7 @@ class ChatbotTest extends TestCase
         $this->assertNotEmpty($response->json('history'));
     }
 
-    /** @test */
+    #[Test]
     public function it_validates_the_message_content(): void
     {
         $user = User::factory()->create();
@@ -48,7 +49,7 @@ class ChatbotTest extends TestCase
         $response->assertJsonValidationErrors(['message']);
     }
 
-    /** @test */
+    #[Test]
     public function it_builds_history_with_each_exchange(): void
     {
         $user = User::factory()->create();
@@ -64,7 +65,7 @@ class ChatbotTest extends TestCase
         $this->assertEquals('user', $history[0]['role']);
     }
 
-    /** @test */
+    #[Test]
     public function it_uses_fallback_intent_when_no_keyword_matches(): void
     {
         $user = User::factory()->create();

@@ -63,7 +63,7 @@ Route::prefix('v1')->group(function () {
             $period = $request->query('period', 'hour'); // 'hour' | 'day'
             $ttl = $period === 'day' ? 60 * 60 * 24 : 60 * 60; // 1 día u 1 hora
 
-            return Cache::remember("market.rice.$period", $ttl, function () use ($request) {
+            return Cache::remember("market.rice.$period", $ttl, function () use ($request, $period) {
                 $url = config('services.rice_price.url') ?: env('RICE_PRICE_URL');
                 $price = null;
                 $extract = function (string $html): ?int {

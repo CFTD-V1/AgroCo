@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../services/api.service';
@@ -9,10 +9,9 @@ type LotLocation = { dept?: string; muni?: string; vereda?: string; lat?: number
 type Lot = { id: number; nombre: string; area_ha: number; cultivo: string; fecha_siembra?: string | null; analisis_suelo_total?: number; ubicacion?: LotLocation | null };
 
 @Component({
-  standalone: true,
-  selector: 'app-lots-created-page',
-  imports: [CommonModule, RouterLink],
-  template: `
+    selector: 'app-lots-created-page',
+    imports: [CommonModule, RouterLink],
+    template: `
     <section class="lots-created-shell">
       <header class="lots-created-header">
         <button class="back-btn" type="button" routerLink="/analyses">
@@ -21,65 +20,78 @@ type Lot = { id: number; nombre: string; area_ha: number; cultivo: string; fecha
         <h1 class="title">Lotes creados</h1>
         <p class="subtitle">Revisa la información de cada lote y si ya tiene análisis vinculados.</p>
       </header>
-
-      <section class="lots-created-list" *ngIf="lots().length; else empty">
-        <details class="lot-acc" *ngFor="let l of lots()" [open]="lots().length === 1">
-          <summary class="lot-acc-summary">
-            <div class="lot-main">
-              <div class="lot-name">{{ l.nombre | titlecase }}</div>
-              <div class="lot-meta">
-                <span>{{ l.area_ha }} ha</span>
-                <span class="dot">•</span>
-                <span>{{ l.cultivo | titlecase }}</span>
+    
+      @if (lots().length) {
+        <section class="lots-created-list">
+          @for (l of lots(); track l) {
+            <details class="lot-acc" [open]="lots().length === 1">
+              <summary class="lot-acc-summary">
+                <div class="lot-main">
+                  <div class="lot-name">{{ l.nombre | titlecase }}</div>
+                  <div class="lot-meta">
+                    <span>{{ l.area_ha }} ha</span>
+                    <span class="dot">•</span>
+                    <span>{{ l.cultivo | titlecase }}</span>
+                  </div>
+                </div>
+                <span class="lot-pill" [class.lot-pill--has]="(l.analisis_suelo_total || 0) > 0">
+                  @if ((l.analisis_suelo_total || 0) > 0) {
+                    Con análisis ({{ l.analisis_suelo_total || 0 }})
+                  } @else {
+                    Sin análisis
+                  }
+                </span>
+              </summary>
+              <div class="lot-acc-body">
+                <div class="field-row">
+                  <span class="label">Nombre</span>
+                  <span class="value">{{ l.nombre }}</span>
+                </div>
+                <div class="field-row">
+                  <span class="label">Área</span>
+                  <span class="value">{{ l.area_ha }} ha</span>
+                </div>
+                <div class="field-row">
+                  <span class="label">Cultivo</span>
+                  <span class="value">{{ l.cultivo | titlecase }}</span>
+                </div>
+                @if (l.ubicacion; as loc) {
+                  <div class="field-row">
+                    <span class="label">Ubicación</span>
+                    <span class="value">
+                      {{ loc.dept }}
+                      @if (loc.muni) {
+                        <span>, {{ loc.muni }}</span>
+                      }
+                      @if (loc.vereda) {
+                        <span> - {{ loc.vereda }}</span>
+                      }
+                    </span>
+                  </div>
+                }
+                @if (l.fecha_siembra) {
+                  <div class="field-row">
+                    <span class="label">Fecha de siembra</span>
+                    <span class="value">{{ l.fecha_siembra }}</span>
+                  </div>
+                }
               </div>
-            </div>
-            <span class="lot-pill" [class.lot-pill--has]="(l.analisis_suelo_total || 0) > 0">
-              <ng-container *ngIf="(l.analisis_suelo_total || 0) > 0; else noAna">
-                Con análisis ({{ l.analisis_suelo_total || 0 }})
-              </ng-container>
-              <ng-template #noAna>Sin análisis</ng-template>
-            </span>
-          </summary>
-          <div class="lot-acc-body">
-            <div class="field-row">
-              <span class="label">Nombre</span>
-              <span class="value">{{ l.nombre }}</span>
-            </div>
-            <div class="field-row">
-              <span class="label">Área</span>
-              <span class="value">{{ l.area_ha }} ha</span>
-            </div>
-            <div class="field-row">
-              <span class="label">Cultivo</span>
-              <span class="value">{{ l.cultivo | titlecase }}</span>
-            </div>
-            <div class="field-row" *ngIf="l.ubicacion as loc">
-              <span class="label">Ubicación</span>
-              <span class="value">
-                {{ loc.dept }}
-                <span *ngIf="loc.muni">, {{ loc.muni }}</span>
-                <span *ngIf="loc.vereda"> - {{ loc.vereda }}</span>
-              </span>
-            </div>
-            <div class="field-row" *ngIf="l.fecha_siembra">
-              <span class="label">Fecha de siembra</span>
-              <span class="value">{{ l.fecha_siembra }}</span>
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <ng-template #empty>
+            </details>
+          }
+        </section>
+      } @else {
         <div class="empty">
           <p>Aún no tienes lotes creados.</p>
           <button class="btn-primary" type="button" routerLink="/lots">
             Crear mi primer lote
           </button>
         </div>
-      </ng-template>
+      }
+    
     </section>
-  `,
-  styles: [`
+    `,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .lots-created-shell{
       padding: 12px 16px 24px;
     }

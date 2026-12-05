@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../services/api.service';
@@ -15,10 +15,9 @@ type PlanResource = {
 type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_plan?: { id: number; pdf_download?: string | null; data?: PlanResource } };
 
 @Component({
-  standalone: true,
-  selector: 'app-analysis-detail-page',
-  imports: [CommonModule],
-  template: `
+    selector: 'app-analysis-detail-page',
+    imports: [CommonModule],
+    template: `
     <section class="hero-shell" style="grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); margin:6px 0 16px 0; background: url('/assets/223907-P1OHRX-813.jpg') center/cover no-repeat; border-radius:22px; overflow:hidden;">
       <div class="hero-copy">
         <span class="tagline alt">Análisis #{{ seq() ?? id }}</span>
@@ -27,10 +26,12 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
         <p class="hero-subtitle">Consulta objetivos nutricionales, Distribución por fases y descarga el PDF del plan.</p>
       </div>
     </section>
-
-    <div *ngIf="error()" class="empty-state" style="margin-bottom:16px">{{ error() }}</div>
-
-    <ng-container *ngIf="plan() as p; else noPlan">
+    
+    @if (error()) {
+      <div class="empty-state" style="margin-bottom:16px">{{ error() }}</div>
+    }
+    
+    @if (plan(); as p) {
       <div class="floating-layers" style="display:grid; gap:24px">
         <div class="metrics">
           <div class="metric-card objective">
@@ -38,15 +39,13 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
             <div class="metric-sub">Objetivo de rendimiento</div>
           </div>
           <div class="metric-card download">
-            <ng-container *ngIf="download(); else noPdf">
+            @if (download()) {
               <a class="btn btn-green" [href]="download()!" target="_blank" rel="noopener">Descargar PDF</a>
-            </ng-container>
-            <ng-template #noPdf>
+            } @else {
               <span class="muted">No disponible</span>
-            </ng-template>
+            }
           </div>
         </div>
-
         <!-- Desplegables con imagen (fuera de métricas) -->
         <details class="acc-card">
           <summary class="acc-hero acc-obj">
@@ -57,16 +56,17 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
             <table class="data-table">
               <thead><tr><th>Nutriente</th><th>kg/ha</th><th>Para tu lote</th></tr></thead>
               <tbody>
-                <tr *ngFor="let entry of entries(plan()?.objetivos?.por_hectarea)">
-                  <td>{{ label(entry[0]) }}</td>
-                  <td>{{ entry[1] | number:'1.0-2' }}</td>
-                  <td>{{ plan()?.objetivos?.para_tu_lote?.[entry[0]] | number:'1.0-2' }}</td>
-                </tr>
+                @for (entry of entries($safeNavigationMigration(plan()?.objetivos?.por_hectarea)); track entry) {
+                  <tr>
+                    <td>{{ label(entry[0]) }}</td>
+                    <td>{{ entry[1] | number:'1.0-2' }}</td>
+                    <td>{{ $safeNavigationMigration(plan()?.objetivos?.para_tu_lote?.[entry[0]]) | number:'1.0-2' }}</td>
+                  </tr>
+                }
               </tbody>
             </table>
           </div>
         </details>
-
         <details class="acc-card">
           <summary class="acc-hero acc-prod">
             <div class="acc-hero__title">Productos recomendados</div>
@@ -75,16 +75,17 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
             <table class="data-table">
               <thead><tr><th>Fuente</th><th>kg/ha</th><th>Para tu lote</th></tr></thead>
               <tbody>
-                <tr *ngFor="let entry of entries(plan()?.productos?.por_hectarea)">
-                  <td>{{ productLabel(entry[0], plan()!) }}</td>
-                  <td>{{ entry[1] | number:'1.0-2' }}</td>
-                  <td>{{ plan()?.productos?.para_tu_lote?.[entry[0]] | number:'1.0-2' }}</td>
-                </tr>
+                @for (entry of entries($safeNavigationMigration(plan()?.productos?.por_hectarea)); track entry) {
+                  <tr>
+                    <td>{{ productLabel(entry[0], plan()!) }}</td>
+                    <td>{{ entry[1] | number:'1.0-2' }}</td>
+                    <td>{{ $safeNavigationMigration(plan()?.productos?.para_tu_lote?.[entry[0]]) | number:'1.0-2' }}</td>
+                  </tr>
+                }
               </tbody>
             </table>
           </div>
         </details>
-
         <details class="acc-card">
           <summary class="acc-hero acc-phase">
             <div class="acc-hero__title">Distribución por fase</div>
@@ -92,31 +93,34 @@ type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_p
           </summary>
           <div class="acc-panel">
             <div class="phase-grid">
-              <div *ngFor="let phase of phaseEntries(plan()?.fases?.por_hectarea)" class="phase-card">
-                <div class="section-heading" style="font-size:16px">{{ phaseLabel(phase[0]) }}</div>
-                <table class="data-table">
-                  <thead><tr><th>Producto</th><th>kg/ha</th><th>Para tu lote</th></tr></thead>
-                  <tbody>
-                    <tr *ngFor="let prod of entries(phase[1])">
-                      <td>{{ productLabel(prod[0], plan()!) }}</td>
-                      <td>{{ prod[1] | number:'1.0-2' }}</td>
-                      <td>{{ plan()?.fases?.para_tu_lote?.[phase[0]]?.[prod[0]] | number:'1.0-2' }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              @for (phase of phaseEntries($safeNavigationMigration(plan()?.fases?.por_hectarea)); track phase) {
+                <div class="phase-card">
+                  <div class="section-heading" style="font-size:16px">{{ phaseLabel(phase[0]) }}</div>
+                  <table class="data-table">
+                    <thead><tr><th>Producto</th><th>kg/ha</th><th>Para tu lote</th></tr></thead>
+                    <tbody>
+                      @for (prod of entries(phase[1]); track prod) {
+                        <tr>
+                          <td>{{ productLabel(prod[0], plan()!) }}</td>
+                          <td>{{ prod[1] | number:'1.0-2' }}</td>
+                          <td>{{ $safeNavigationMigration(plan()?.fases?.para_tu_lote?.[phase[0]]?.[prod[0]]) | number:'1.0-2' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
             </div>
           </div>
         </details>
-
       </div>
-    </ng-container>
-
-    <ng-template #noPlan>
+    } @else {
       <div class="empty-state">Aún no hay plan. Genera uno desde la sección de Análisis de suelo.</div>
-    </ng-template>
-  `,
-  styles: [`
+    }
+    
+    `,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     /* Metrics cards */
     .metrics{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:18px }
     .metric-card{ background:#fff; border:1px solid rgba(21,62,41,0.12); border-radius:14px; padding:14px 16px; box-shadow: 0 10px 24px rgba(21,62,41,0.08); min-width:220px; display:flex; flex-direction:column; align-items:center; justify-content:center }

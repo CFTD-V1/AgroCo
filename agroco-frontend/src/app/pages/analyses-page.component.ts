@@ -1,5 +1,5 @@
-﻿import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+﻿import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../services/api.service';
@@ -10,10 +10,9 @@ type Lot = { id: number; nombre: string };
 type Analysis = { id: number; lote_id: number; meta_rendimiento_t_ha: number | null; fertilizer_plan?: { id: number; pdf_download?: string | null } };
 
 @Component({
-  standalone: true,
-  selector: 'app-analyses-page',
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
+    selector: 'app-analyses-page',
+    imports: [FormsModule, RouterLink],
+    template: `
     <section class="hero-shell">
       <div class="hero-copy">
         <span class="tagline">Laboratorio del campo</span>
@@ -21,156 +20,192 @@ type Analysis = { id: number; lote_id: number; meta_rendimiento_t_ha: number | n
         <p class="hero-subtitle">Registra tus análisis, genera planes de fertilización y descarga documentos listos para compartir.</p>
       </div>
     </section>
-
+    
     <div class="hero-actions hero-actions--below">
       <button type="button" class="btn" (click)="scrollTo('crear-analisis')">Crear análisis</button>
     </div>
-
+    
     <section class="ana-section" id="crear-analisis">
       <details class="ana-acc-card" id="create-analysis-acc">
         <summary class="ana-acc-hero"><div class="acc-hero-center"><h3 class="acc-hero-title">Crea tu análisis</h3></div></summary>
         <div class="acc-content">
           <div class="floating-layers">
-        <form class="form-shell" (ngSubmit)="onCreate(); toggleAfterCreate()">
-          <div class="form-title">Nuevo análisis</div>
-          <div class="form-sub">Selecciona el lote y define el objetivo de recolección de grano.</div>
-          <div class="row">
-            <div class="col step">
-              <label>Lote</label>
-              <select class="input" required [(ngModel)]="form.lotId" name="lotId">
-                <option value="">Selecciona</option>
-                <option *ngFor="let l of lots()" [value]="l.id">{{ l.nombre }}</option>
-              </select>
-            </div>
-            <div class="col step" *ngIf="form.lotId">
-              <label>Fecha muestreo</label>
-              <input class="input" type="date" [(ngModel)]="form.sampled_at" name="sampled_at" />
-            </div>
-            <div class="col step" *ngIf="form.sampled_at">
-              <label>Objetivo de recolección (t/ha)</label>
-              <input class="input" type="number" step="0.1" min="4" max="12" [(ngModel)]="form.yield_target_t_ha" name="yield" required />
-            </div>
-          </div>
-          <div class="row" *ngIf="form.lotId && form.sampled_at">
-            <div class="col"><label>pH</label><input class="input" type="number" step="0.1" min="3" max="10" [(ngModel)]="form.ph" name="ph" /></div>
-            <div class="col"><label>CIC (cmol/kg)</label><input class="input" type="number" step="0.1" min="0.5" max="100" [(ngModel)]="form.cec_cmol" name="cec_cmol" /></div>
-            <div class="col"><label>MO – Materia orgánica (%)</label><input class="input" type="number" step="0.1" min="0" max="30" [(ngModel)]="form.mo_percent" name="mo_percent" /></div>
-            <div class="col"><label>CE – Conductividad (dS/m)</label><input class="input" type="number" step="0.01" min="0" max="20" [(ngModel)]="form.ec_dS_m" name="ec_dS_m" /></div>
-            <div class="col"><label>Na – Sodio (cmol/kg)</label><input class="input" type="number" step="0.01" min="0" max="10" [(ngModel)]="form.na_cmol" name="na_cmol" /></div>
-          </div>
-          <div class="row" *ngIf="form.lotId && form.sampled_at">
-            <div class="col"><label>P – Fósforo (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.p_mgkg" name="p" /></div>
-            <div class="col"><label>K – Potasio (cmol/kg)</label><input class="input" type="number" [(ngModel)]="form.k_cmol" name="k" /></div>
-            <div class="col"><label>Ca – Calcio (cmol/kg)</label><input class="input" type="number" [(ngModel)]="form.ca_cmol" name="ca" /></div>
-            <div class="col"><label>Mg – Magnesio (cmol/kg)</label><input class="input" type="number" [(ngModel)]="form.mg_cmol" name="mg" /></div>
-            <div class="col"><label>S – Azufre (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.s_mgkg" name="s" /></div>
-          </div>
-          <div class="row" *ngIf="form.lotId && form.sampled_at">
-            <div class="col"><label>B – Boro (mg/kg)</label><input class="input" type="number" step="0.01" [(ngModel)]="form.b_mgkg" name="b_mgkg" /></div>
-            <div class="col"><label>Fe – Hierro (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.fe_mgkg" name="fe_mgkg" /></div>
-            <div class="col"><label>Mn – Manganeso (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.mn_mgkg" name="mn_mgkg" /></div>
-          </div>
-          <div class="row" *ngIf="form.lotId && form.sampled_at">
-            <div class="col"><label>Zn – Zinc (mg/kg)</label><input class="input" type="number" step="0.01" [(ngModel)]="form.zn_mgkg" name="zn_mgkg" /></div>
-            <div class="col"><label>Cu – Cobre (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.cu_mgkg" name="cu_mgkg" /></div>
-          </div>
-          <div *ngIf="error()" style="color:#d16969">{{ error() }}</div>
-          <div class="row" style="justify-content:flex-start">
-            <button class="btn" [disabled]="loading()" type="submit">Crear análisis</button>
-          </div>
-        </form>
+            <form class="form-shell" (ngSubmit)="onCreate(); toggleAfterCreate()">
+              <div class="form-title">Nuevo análisis</div>
+              <div class="form-sub">Selecciona el lote y define el objetivo de recolección de grano.</div>
+              <div class="row">
+                <div class="col step">
+                  <label>Lote</label>
+                  <select class="input" required [(ngModel)]="form.lotId" name="lotId">
+                    <option value="">Selecciona</option>
+                    @for (l of lots(); track l) {
+                      <option [value]="l.id">{{ l.nombre }}</option>
+                    }
+                  </select>
+                </div>
+                @if (form.lotId) {
+                  <div class="col step">
+                    <label>Fecha muestreo</label>
+                    <input class="input" type="date" [(ngModel)]="form.sampled_at" name="sampled_at" />
+                  </div>
+                }
+                @if (form.sampled_at) {
+                  <div class="col step">
+                    <label>Objetivo de recolección (t/ha)</label>
+                    <input class="input" type="number" step="0.1" min="4" max="12" [(ngModel)]="form.yield_target_t_ha" name="yield" required />
+                  </div>
+                }
+              </div>
+              @if (form.lotId && form.sampled_at) {
+                <div class="row">
+                  <div class="col"><label>pH</label><input class="input" type="number" step="0.1" min="3" max="10" [(ngModel)]="form.ph" name="ph" /></div>
+                  <div class="col"><label>CIC (cmol/kg)</label><input class="input" type="number" step="0.1" min="0.5" max="100" [(ngModel)]="form.cec_cmol" name="cec_cmol" /></div>
+                  <div class="col"><label>MO – Materia orgánica (%)</label><input class="input" type="number" step="0.1" min="0" max="30" [(ngModel)]="form.mo_percent" name="mo_percent" /></div>
+                  <div class="col"><label>CE – Conductividad (dS/m)</label><input class="input" type="number" step="0.01" min="0" max="20" [(ngModel)]="form.ec_dS_m" name="ec_dS_m" /></div>
+                  <div class="col"><label>Na – Sodio (cmol/kg)</label><input class="input" type="number" step="0.01" min="0" max="10" [(ngModel)]="form.na_cmol" name="na_cmol" /></div>
+                </div>
+              }
+              @if (form.lotId && form.sampled_at) {
+                <div class="row">
+                  <div class="col"><label>P – Fósforo (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.p_mgkg" name="p" /></div>
+                  <div class="col"><label>K – Potasio (cmol/kg)</label><input class="input" type="number" [(ngModel)]="form.k_cmol" name="k" /></div>
+                  <div class="col"><label>Ca – Calcio (cmol/kg)</label><input class="input" type="number" [(ngModel)]="form.ca_cmol" name="ca" /></div>
+                  <div class="col"><label>Mg – Magnesio (cmol/kg)</label><input class="input" type="number" [(ngModel)]="form.mg_cmol" name="mg" /></div>
+                  <div class="col"><label>S – Azufre (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.s_mgkg" name="s" /></div>
+                </div>
+              }
+              @if (form.lotId && form.sampled_at) {
+                <div class="row">
+                  <div class="col"><label>B – Boro (mg/kg)</label><input class="input" type="number" step="0.01" [(ngModel)]="form.b_mgkg" name="b_mgkg" /></div>
+                  <div class="col"><label>Fe – Hierro (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.fe_mgkg" name="fe_mgkg" /></div>
+                  <div class="col"><label>Mn – Manganeso (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.mn_mgkg" name="mn_mgkg" /></div>
+                </div>
+              }
+              @if (form.lotId && form.sampled_at) {
+                <div class="row">
+                  <div class="col"><label>Zn – Zinc (mg/kg)</label><input class="input" type="number" step="0.01" [(ngModel)]="form.zn_mgkg" name="zn_mgkg" /></div>
+                  <div class="col"><label>Cu – Cobre (mg/kg)</label><input class="input" type="number" [(ngModel)]="form.cu_mgkg" name="cu_mgkg" /></div>
+                </div>
+              }
+              @if (error()) {
+                <div style="color:#d16969">{{ error() }}</div>
+              }
+              <div class="row" style="justify-content:flex-start">
+                <button class="btn" [disabled]="loading()" type="submit">Crear análisis</button>
+              </div>
+            </form>
           </div>
         </div>
       </details>
     </section>
-
+    
     <!-- Descargas (desplegable) -->
     <section class="section-grid" style="margin-top:16px">
       <details class="download-acc" id="download-analysis-acc">
         <summary class="download-hero">
-            <div class="download-hero__img">
+          <div class="download-hero__img">
             <div class="download-hero__label">Descargar análisis</div>
           </div>
         </summary>
         <div class="download-panel">
           <div class="download-grid">
-            <div class="download-item" *ngFor="let a of analyses(); let i = index" [class.ready]="a.fertilizer_plan?.pdf_download" [class.pending]="!a.fertilizer_plan?.pdf_download">
-              <div class="download-info">
-                <div class="download-title">Análisis #{{ i + 1 }}</div>
-                <div class="download-sub">Objetivo: {{ a.meta_rendimiento_t_ha ?? '?' }} t/ha</div>
-                <div class="download-status" [class.ready]="a.fertilizer_plan?.pdf_download" [class.pending]="!a.fertilizer_plan?.pdf_download">
-                  {{ a.fertilizer_plan?.pdf_download ? 'PDF listo' : 'Pendiente' }}
+            @for (a of analyses(); track a; let i = $index) {
+              <div class="download-item" [class.ready]="a.fertilizer_plan?.pdf_download" [class.pending]="!a.fertilizer_plan?.pdf_download">
+                <div class="download-info">
+                  <div class="download-title">Análisis #{{ i + 1 }}</div>
+                  <div class="download-sub">Objetivo: {{ a.meta_rendimiento_t_ha ?? '?' }} t/ha</div>
+                  <div class="download-status" [class.ready]="a.fertilizer_plan?.pdf_download" [class.pending]="!a.fertilizer_plan?.pdf_download">
+                    {{ a.fertilizer_plan?.pdf_download ? 'PDF listo' : 'Pendiente' }}
+                  </div>
+                </div>
+                <div class="download-actions">
+                  <a class="btn btn-icon" [routerLink]="['/analyses', a.id]">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5c-7 0-11 7-11 7s4 7 11 7 11-7 11-7-4-7-11-7Zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" fill="currentColor"/></svg>
+                    <span>Ver detalles</span>
+                  </a>
+                  @if (a.fertilizer_plan?.pdf_download) {
+                    <a class="btn btn-secondary btn-icon" [href]="$safeNavigationMigration(a.fertilizer_plan?.pdf_download)" target="_blank" rel="noopener">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span>Descargar PDF</span>
+                    </a>
+                  }
+                  @if (!a.fertilizer_plan?.pdf_download) {
+                    <button
+                      class="btn btn-secondary btn-icon" type="button"
+                      (click)="onGeneratePlan(a)" [disabled]="planInProgress() === a.id">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      @if (planInProgress() === a.id) {
+                        Generando...
+                      } @else {
+                        <span>Generar plan</span>
+                      }
+                    </button>
+                  }
                 </div>
               </div>
-              <div class="download-actions">
-                <a class="btn btn-icon" [routerLink]="['/analyses', a.id]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5c-7 0-11 7-11 7s4 7 11 7 11-7 11-7-4-7-11-7Zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" fill="currentColor"/></svg>
-                  <span>Ver detalles</span>
-                </a>
-                <a *ngIf="a.fertilizer_plan?.pdf_download" class="btn btn-secondary btn-icon" [href]="a.fertilizer_plan?.pdf_download" target="_blank" rel="noopener">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  <span>Descargar PDF</span>
-                </a>
-                <button *ngIf="!a.fertilizer_plan?.pdf_download"
-                        class="btn btn-secondary btn-icon" type="button"
-                        (click)="onGeneratePlan(a)" [disabled]="planInProgress() === a.id">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  <ng-container *ngIf="planInProgress() === a.id; else genLabel">Generando...</ng-container>
-                  <ng-template #genLabel><span>Generar plan</span></ng-template>
-                </button>
-              </div>
-            </div>
+            }
           </div>
         </div>
       </details>
     </section>
-
+    
     <!-- Descargas rápidas: planes listos -->
-    <section class="section-grid" style="margin-top:16px" *ngIf="false">
-      <div class="section-card">
-        <div class="section-heading">Planes listos para descargar</div>
-        <div class="section-sub">Accede directamente a los PDF generados.</div>
-        <div class="row" style="grid-template-columns: 1fr; gap:10px; margin-top:10px">
-          <div class="download-item" *ngFor="let a of readyAnalyses(); let i = index">
-            <div class="download-info">
-              <div class="download-title">Análisis #{{ i + 1 }}</div>
-              <div class="download-sub">Objetivo: {{ a.meta_rendimiento_t_ha ?? '?' }} t/ha</div>
-            </div>
-            <div class="download-actions">
-              <a class="btn" [routerLink]="['/analyses', a.id]">Ver detalles</a>
-              <a class="btn btn-secondary" [href]="a.fertilizer_plan?.pdf_download || '#'" target="_blank" rel="noopener">Descargar PDF</a>
-            </div>
+    @if (false) {
+      <section class="section-grid" style="margin-top:16px">
+        <div class="section-card">
+          <div class="section-heading">Planes listos para descargar</div>
+          <div class="section-sub">Accede directamente a los PDF generados.</div>
+          <div class="row" style="grid-template-columns: 1fr; gap:10px; margin-top:10px">
+            @for (a of readyAnalyses(); track a; let i = $index) {
+              <div class="download-item">
+                <div class="download-info">
+                  <div class="download-title">Análisis #{{ i + 1 }}</div>
+                  <div class="download-sub">Objetivo: {{ a.meta_rendimiento_t_ha ?? '?' }} t/ha</div>
+                </div>
+                <div class="download-actions">
+                  <a class="btn" [routerLink]="['/analyses', a.id]">Ver detalles</a>
+                  <a class="btn btn-secondary" [href]="a.fertilizer_plan?.pdf_download || '#'" target="_blank" rel="noopener">Descargar PDF</a>
+                </div>
+              </div>
+            }
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="section-grid" style="margin-top:24px" *ngIf="showLegacyList">
-      <ng-container *ngIf="analyses().length; else empty">
-        <div *ngFor="let a of analyses(); let i = index" class="section-card">
-          <div class="section-heading">Análisis #{{ a.id }}</div>
-          <div class="section-sub">Objetivo: {{ a.meta_rendimiento_t_ha ?? '?' }} t/ha</div>
-          <div class="row" style="gap:12px; margin-top:8px">
-            <a class="btn" [routerLink]="['/analyses', a.id]">Ver detalles</a>
-            <button
-              class="btn btn-secondary"
-              type="button"
-              (click)="onGeneratePlan(a)"
-              [disabled]="planInProgress() === a.id"
-            >
-              <ng-container *ngIf="planInProgress() === a.id; else label">Generando...</ng-container>
-              <ng-template #label>Generar plan</ng-template>
-            </button>
-          </div>
-        </div>
-      </ng-container>
-    </section>
-
-    <ng-template #empty>
-      <div class="empty-state">Registra tu primer análisis para desbloquear planes de fertilización personalizados.</div>
-    </ng-template>
-  `,
-  styles: [`
+      </section>
+    }
+    
+    @if (showLegacyList) {
+      <section class="section-grid" style="margin-top:24px">
+        @if (analyses().length) {
+          @for (a of analyses(); track a; let i = $index) {
+            <div class="section-card">
+              <div class="section-heading">Análisis #{{ a.id }}</div>
+              <div class="section-sub">Objetivo: {{ a.meta_rendimiento_t_ha ?? '?' }} t/ha</div>
+              <div class="row" style="gap:12px; margin-top:8px">
+                <a class="btn" [routerLink]="['/analyses', a.id]">Ver detalles</a>
+                <button
+                  class="btn btn-secondary"
+                  type="button"
+                  (click)="onGeneratePlan(a)"
+                  [disabled]="planInProgress() === a.id"
+                  >
+                  @if (planInProgress() === a.id) {
+                    Generando...
+                  } @else {
+                    Generar plan
+                  }
+                </button>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="empty-state">Registra tu primer análisis para desbloquear planes de fertilización personalizados.</div>
+        }
+      </section>
+    }
+    
+    `,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     /* Hero card container with background image */
     .hero-shell{ position:relative; background: url('/assets/7867974.jpg') center/110% no-repeat; border:none; border-radius:22px; overflow:hidden; box-shadow:0 18px 44px rgba(21,62,41,0.22); padding:24px; min-height: 400px; display:flex; align-items:center; justify-content:center; width: 100%; margin: 6px 0 0 0 }
     .hero-shell::before{ content:''; position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,0.32), rgba(0,0,0,0.62)); backdrop-filter: blur(1.5px); }

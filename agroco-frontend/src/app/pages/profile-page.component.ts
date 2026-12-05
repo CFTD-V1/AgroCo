@@ -1,13 +1,12 @@
-﻿import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+﻿import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
 
 @Component({
-  standalone: true,
-  selector: 'app-profile-page',
-  imports: [CommonModule, FormsModule],
-  styles: [`
+    selector: 'app-profile-page',
+    imports: [FormsModule],
+    styles: [`
     .hero-shell{
       margin: -8px -16px 0;
       padding: 16px 16px 32px;
@@ -154,8 +153,9 @@ import { AuthService } from '../services/auth.service';
       font-weight: 800;
     }
   `],
-  template: `
-    <ng-container *ngIf="auth.user(); else guest">
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
+    @if (auth.user()) {
       <section class="hero-shell" style="grid-template-columns: repeat(auto-fit,minmax(320px,1fr));">
         <div class="hero-copy">
           <span class="tagline">Perfil</span>
@@ -169,63 +169,63 @@ import { AuthService } from '../services/auth.service';
               </div>
             </div>
             <div class="profile-details">
-                <div class="detail">
-                  <span class="ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                  </span>
-                  <span class="label">Documento</span>
-                  <span class="value">{{ auth.user()?.documento_mascara || 'Sin dato' }}</span>
-                </div>
-                <div class="detail">
-                  <span class="ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.09 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.12.88.33 1.74.62 2.56a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.52-1.14a2 2 0 0 1 2.11-.45c.82.29 1.68.5 2.56.62A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                  </span>
-                  <span class="label">Teléfono</span>
-                  <span class="value">{{ auth.user()?.telefono || 'Sin dato' }}</span>
-                </div>
-                <div class="detail">
-                  <span class="ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 8h16" stroke="currentColor" stroke-width="1.6"/></svg>
-                  </span>
-                  <span class="label">Ocupación</span>
-                  <span class="value">{{ auth.user()?.ocupacion || 'Sin dato' }}</span>
-                </div>
-                <div class="detail">
-                  <span class="ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 8l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-                  </span>
-                  <span class="label">Correo</span>
-                  <span class="value">{{ auth.user()?.email || 'Sin dato' }}</span>
-                </div>
+              <div class="detail">
+                <span class="ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="label">Documento</span>
+                <span class="value">{{ auth.user()?.documento_mascara || 'Sin dato' }}</span>
               </div>
+              <div class="detail">
+                <span class="ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.09 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.12.88.33 1.74.62 2.56a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.52-1.14a2 2 0 0 1 2.11-.45c.82.29 1.68.5 2.56.62A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="label">Teléfono</span>
+                <span class="value">{{ auth.user()?.telefono || 'Sin dato' }}</span>
+              </div>
+              <div class="detail">
+                <span class="ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 8h16" stroke="currentColor" stroke-width="1.6"/></svg>
+                </span>
+                <span class="label">Ocupación</span>
+                <span class="value">{{ auth.user()?.ocupacion || 'Sin dato' }}</span>
+              </div>
+              <div class="detail">
+                <span class="ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 8l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                </span>
+                <span class="label">Correo</span>
+                <span class="value">{{ auth.user()?.email || 'Sin dato' }}</span>
+              </div>
+            </div>
             <div class="profile-art" aria-hidden="true"></div>
           </div>
         </div>
-
         <div class="floating-layers">
           <form class="form-shell" (ngSubmit)="onSave()">
             <div class="form-title">Editar perfil</div>
             <div class="form-sub">Actualiza tu foto y correo electrénico.</div>
-
             <div class="row" style="align-items:center; gap:12px; display:none">
               <div class="avatar-circle avatar-lg">
-                <img
-                  *ngIf="photoPreview || auth.user()?.avatar_url"
-                  [src]="photoPreview || auth.user()?.avatar_url!"
-                  alt="Foto de perfil"
-                  (error)="imgErrorForm=true"
-                  (load)="imgErrorForm=false"
-                />
-                <span *ngIf="!(photoPreview || auth.user()?.avatar_url) || imgErrorForm">
-                  {{ initials(auth.user()!.nombre_completo) }}
-                </span>
+                @if (photoPreview || auth.user()?.avatar_url) {
+                  <img
+                    [src]="photoPreview || auth.user()?.avatar_url!"
+                    alt="Foto de perfil"
+                    (error)="imgErrorForm=true"
+                    (load)="imgErrorForm=false"
+                    />
+                }
+                @if (!(photoPreview || auth.user()?.avatar_url) || imgErrorForm) {
+                  <span>
+                    {{ initials(auth.user()!.nombre_completo) }}
+                  </span>
+                }
               </div>
               <div>
                 <label>Foto de usuario</label>
                 <input type="file" accept="image/*" (change)="onPhotoChange($event)" />
               </div>
             </div>
-
             <div class="row" style="gap:12px">
               <div class="col" style="min-width:220px">
                 <label>Ocupación</label>
@@ -240,21 +240,23 @@ import { AuthService } from '../services/auth.service';
               <label>Actualiza tu correo</label>
               <input class="input" type="email" [(ngModel)]="email" name="email" placeholder="Ingresa tu correo" />
             </div>
-
             <div class="row" style="justify-content:flex-start">
               <button class="btn" [disabled]="busy">Guardar cambios</button>
             </div>
-            <div *ngIf="msg" style="color:var(--mint-700)">{{ msg }}</div>
-            <div *ngIf="error" style="color:#d16969">{{ error }}</div>
+            @if (msg) {
+              <div style="color:var(--mint-700)">{{ msg }}</div>
+            }
+            @if (error) {
+              <div style="color:#d16969">{{ error }}</div>
+            }
           </form>
         </div>
       </section>
-    </ng-container>
-
-    <ng-template #guest>
+    } @else {
       <div class="empty-state">Debes iniciar sesi├│n para consultar tu perfil.</div>
-    </ng-template>
-  `
+    }
+    
+    `
 })
 export class ProfilePageComponent {
   ocupacion: string | null = null;

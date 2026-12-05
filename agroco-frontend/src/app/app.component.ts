@@ -1,19 +1,18 @@
-﻿import { Component } from '@angular/core';
+﻿import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { AnimatedBackgroundComponent } from './components/animated-background.component';
 import { ChatWidgetComponent } from './components/chat-widget.component';
 import { ToastContainerComponent } from './components/toast-container.component';
-import { TopbarChipComponent } from './components/topbar-chip.component';
 import { AuthService } from './services/auth.service';
 import { filter } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AnimatedBackgroundComponent, ChatWidgetComponent, ToastContainerComponent, TopbarChipComponent],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+    selector: 'app-root',
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, AnimatedBackgroundComponent, ChatWidgetComponent, ToastContainerComponent],
+    templateUrl: './app.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './app.component.scss'
 })
 export class AppComponent {
   title = 'AGROCO';
