@@ -86,6 +86,7 @@ class FertilizerPlan extends Model
     ];
 
     // Cada plan pertenece a un análisis de suelo
+    /** @return BelongsTo<SoilAnalysis, $this> */
     public function soilAnalysis(): BelongsTo
     {
         // FK por convención: soil_analysis_id (no hace falta pasarlo)

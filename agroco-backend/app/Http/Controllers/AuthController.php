@@ -96,7 +96,7 @@ class AuthController extends Controller
         /** @var User|null $user */
         $user = User::where('documento_identidad', $data['documento_identidad'])->first();
 
-        if ($user && method_exists($user, 'isLocked') && $user->isLocked()) {
+        if ($user && $user->isLocked()) {
             return response()->json([
                 'message' => 'La cuenta está temporalmente bloqueada por intentos fallidos. Reintenta más tarde.',
                 'locked_until' => optional($user->locked_until)->toIso8601String(),
@@ -104,7 +104,7 @@ class AuthController extends Controller
         }
 
         if (! $user || ! Hash::check($data['documento_identidad'], $user->password)) {
-            if ($user && method_exists($user, 'registerFailedLogin')) {
+            if ($user) {
                 $user->registerFailedLogin(self::DOC_LOGIN_LIMIT, (int) (self::DOC_LOGIN_DECAY_SECONDS / 60));
             }
 
@@ -114,9 +114,7 @@ class AuthController extends Controller
         }
 
         if (! $this->namesMatch($data['nombre_completo'], $user)) {
-            if (method_exists($user, 'registerFailedLogin')) {
-                $user->registerFailedLogin(self::DOC_LOGIN_LIMIT, (int) (self::DOC_LOGIN_DECAY_SECONDS / 60));
-            }
+            $user->registerFailedLogin(self::DOC_LOGIN_LIMIT, (int) (self::DOC_LOGIN_DECAY_SECONDS / 60));
 
             return response()->json([
                 'message' => 'El nombre completo no coincide con nuestros registros.',
@@ -125,9 +123,7 @@ class AuthController extends Controller
 
         RateLimiter::clear($ipKey);
         RateLimiter::clear($docKey);
-        if (method_exists($user, 'resetLoginAttempts')) {
-            $user->resetLoginAttempts();
-        }
+        $user->resetLoginAttempts();
 
         if (Hash::check($user->documento_identidad, $user->password) && ! ($user->must_change_password ?? false)) {
             $user->forceFill(['must_change_password' => true])->save();
@@ -243,7 +239,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Foto actualizada',
-            'avatar_url' => $request->getSchemeAndHttpHost().'/api/v1/avatar/'.$user->id.'?v='.(Storage::disk('public')->lastModified($path) ?? time()),
+            'avatar_url' => $request->getSchemeAndHttpHost().'/api/v1/avatar/'.$user->id.'?v='.(Storage::disk('public')->lastModified($path)),
         ]);
     }
 
@@ -283,9 +279,7 @@ class AuthController extends Controller
             'must_change_password' => false,
         ])->save();
 
-        if (method_exists($user, 'resetLoginAttempts')) {
-            $user->resetLoginAttempts();
-        }
+        $user->resetLoginAttempts();
 
         return response()->json([
             'message' => 'Contraseña actualizada correctamente.',

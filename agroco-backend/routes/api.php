@@ -63,7 +63,7 @@ Route::prefix('v1')->group(function () {
             $ttl = $period === 'day' ? 60 * 60 * 24 : 60 * 60; // 1 día u 1 hora
 
             return Cache::remember("market.rice.$period", $ttl, function () use ($period) {
-                $url = config('services.rice_price.url') ?: env('RICE_PRICE_URL');
+                $url = config('services.rice_price.url');
                 $price = null;
                 $extract = function (string $html): ?int {
                     // Extrae números (1.234.567 / 1,234,567) y revisa contexto para unidad
@@ -109,7 +109,7 @@ Route::prefix('v1')->group(function () {
                             continue;
                         }
                         // Prefiere valores con unidad explícita de tonelada
-                        if ($score > $bestScore || ($score === $bestScore && $converted > (int) ($best ?? 0))) {
+                        if ($score > $bestScore || ($score === $bestScore && $converted > (int) $best)) {
                             $best = $converted;
                             $bestScore = $score;
                         }
@@ -176,7 +176,7 @@ Route::prefix('v1')->group(function () {
                 $base = Cache::get('market.rice.last');
                 if (! $base) {
                     // Como último recurso, intenta leer ahora el endpoint de precio (mismo proceso que /market/rice)
-                    $url = config('services.rice_price.url') ?: env('RICE_PRICE_URL');
+                    $url = config('services.rice_price.url');
                     try {
                         if ($url) {
                             $resp = Http::timeout(10)->get($url);
@@ -216,7 +216,7 @@ Route::prefix('v1')->group(function () {
                 $hist = $series;
                 Cache::put('market.rice.history', $hist, 60 * 60 * 24 * 365);
             }
-            if ($days && count($hist) > $days) {
+            if (count($hist) > $days) {
                 $hist = array_slice($hist, -$days);
             }
 
