@@ -34,6 +34,7 @@ Los datos existentes y quien se registra solo en la app quedan en la empresa por
 - **Operador de plataforma** (`/api/v1/admin/*`): usa el middleware `tenancy.bypass`, que corre siempre después de `admin`.
 - **Descarga de PDF por enlace firmado:** la firma es la autorización. El plan se carga con `TenantContext::runWithoutTenancy()` solo después de validar la firma.
 - **Consola y trabajos en cola:** usar `runAs($tenant, ...)` o `runWithoutTenancy(...)`.
+- **Migraciones de datos:** con FORCE, RLS también limita al rol dueño de las tablas. Una migración que lea o escriba datos de negocio debe fijar `app.bypass_tenancy = 'on'` y restaurarlo al terminar. Ejemplo: `2026_12_04_000400_move_plan_pdfs_to_private_disk.php`.
 
 ## Requisito de operación
 
