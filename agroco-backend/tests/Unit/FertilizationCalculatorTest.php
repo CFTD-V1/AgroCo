@@ -85,6 +85,20 @@ class FertilizationCalculatorTest extends TestCase
     }
 
     #[Test]
+    public function liming_is_scheduled_before_sowing_not_at_sowing(): void
+    {
+        // La nota pide encalar 15-30 días antes de sembrar: el calendario debe decir lo mismo.
+        $plan = $this->plan(['ph' => 5.0, 'ca_cmol' => 3, 'mg_cmol' => 0.8, 'cec_cmol' => 15]);
+        $split = $plan['split'];
+
+        $this->assertSame(['pre_sowing', 'sowing', 'tillering', 'panicle'], array_keys($split));
+        $this->assertSame($plan['products']['cal_agricola'], $split['pre_sowing']['cal_agricola']);
+        $this->assertSame($plan['products']['dolomita'], $split['pre_sowing']['dolomita']);
+        $this->assertArrayNotHasKey('cal_agricola', $split['sowing']);
+        $this->assertArrayNotHasKey('dolomita', $split['sowing']);
+    }
+
+    #[Test]
     public function it_uses_gypsum_and_never_lime_on_neutral_or_alkaline_soils(): void
     {
         foreach ([6.5 => 'neutral', 8.2 => 'alkaline'] as $ph => $class) {

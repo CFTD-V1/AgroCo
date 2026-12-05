@@ -85,7 +85,7 @@ class FertilizerPlanResource extends JsonResource
         // === 3) Fases por ha (ES) ===
         $fasesHa = [];
         $split = $this->split ?? [];
-        $map = ['sowing' => 'siembra', 'tillering' => 'macollamiento', 'panicle' => 'embuche'];
+        $map = ['pre_sowing' => 'presiembra', 'sowing' => 'siembra', 'tillering' => 'macollamiento', 'panicle' => 'embuche'];
         foreach ($split as $faseEn => $insumos) {
             $faseEs = $map[$faseEn] ?? $faseEn;
             $ins = is_array($insumos) ? $fixKeys($insumos) : (array) $insumos;
@@ -172,7 +172,7 @@ class FertilizerPlanResource extends JsonResource
 
             // Fraccionamiento por fases fenológicas
             'fases' => [
-                'descripcion' => 'Distribución de las fuentes por fase: siembra, macollamiento, embuche.',
+                'descripcion' => 'Distribución de las fuentes por fase: presiembra, siembra, macollamiento, embuche.',
                 'unidad_por_ha' => 'kg/ha por fase',
                 'por_hectarea' => $fasesHa,
                 'unidad_lote' => 'kg totales para el lote (por fase)',

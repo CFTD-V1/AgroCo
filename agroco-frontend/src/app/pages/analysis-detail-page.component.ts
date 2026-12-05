@@ -89,7 +89,7 @@ interface Analysis { id: number; meta_rendimiento_t_ha: number | null; fertilize
         <details class="acc-card">
           <summary class="acc-hero acc-phase">
             <div class="acc-hero__title">Distribución por fase</div>
-            <div class="acc-hero__sub">Desglose de aplicaciones en siembra, macollamiento y embuche.</div>
+            <div class="acc-hero__sub">Desglose de aplicaciones en presiembra, siembra, macollamiento y embuche.</div>
           </summary>
           <div class="acc-panel">
             <div class="phase-grid">
@@ -171,10 +171,12 @@ export class AnalysisDetailPageComponent implements OnInit {
   download = signal<string | null>(null);
   seq = signal<number | null>(null);
 
+  // Claves tal como las devuelve la API (FertilizerPlanResource)
   private phaseLabels: Record<string, string> = {
-    sowing: 'Siembra',
-    tillering: 'Macollamiento',
-    panicle: 'Embuche'
+    presiembra: 'Presiembra (15–30 días antes de sembrar)',
+    siembra: 'Siembra (0–20 días)',
+    macollamiento: 'Macollamiento (20–40 días)',
+    embuche: 'Embuche (40–80 días)'
   };
 
   constructor(private route: ActivatedRoute, private api: ApiService, public auth: AuthService) {}
