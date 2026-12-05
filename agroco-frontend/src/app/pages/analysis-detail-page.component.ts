@@ -6,13 +6,13 @@ import { AuthService } from '../services/auth.service';
 
 type NutrientMap = Record<string, number>;
 type PhaseMap = Record<string, NutrientMap>;
-type PlanResource = {
+interface PlanResource {
   objetivos?: { por_hectarea?: NutrientMap; para_tu_lote?: NutrientMap };
   productos?: { etiquetas?: Record<string, string>; por_hectarea?: NutrientMap; para_tu_lote?: NutrientMap };
   fases?: { por_hectarea?: PhaseMap; para_tu_lote?: PhaseMap };
   resumen_totales_lote?: { nombre: string; kg_totales: number }[];
-};
-type Analysis = { id: number; meta_rendimiento_t_ha: number | null; fertilizer_plan?: { id: number; pdf_download?: string | null; data?: PlanResource } };
+}
+interface Analysis { id: number; meta_rendimiento_t_ha: number | null; fertilizer_plan?: { id: number; pdf_download?: string | null; data?: PlanResource } }
 
 @Component({
     selector: 'app-analysis-detail-page',

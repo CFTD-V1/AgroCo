@@ -1,4 +1,4 @@
-﻿import { Component, ChangeDetectionStrategy } from '@angular/core';
+﻿import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
@@ -258,7 +258,7 @@ import { AuthService } from '../services/auth.service';
     
     `
 })
-export class ProfilePageComponent {
+export class ProfilePageComponent implements OnInit {
   ocupacion: string | null = null;
   telefono: string | null = null;
   email: string | null = null;

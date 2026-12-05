@@ -6,8 +6,8 @@ import { ApiService } from '../services/api.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 
-type Lot = { id: number; nombre: string };
-type Analysis = { id: number; lote_id: number; meta_rendimiento_t_ha: number | null; fertilizer_plan?: { id: number; pdf_download?: string | null } };
+interface Lot { id: number; nombre: string }
+interface Analysis { id: number; lote_id: number; meta_rendimiento_t_ha: number | null; fertilizer_plan?: { id: number; pdf_download?: string | null } }
 
 @Component({
     selector: 'app-analyses-page',
@@ -427,7 +427,7 @@ export class AnalysesPageComponent implements OnInit {
           this.error.set('La fecha de muestreo no puede ser menor a la fecha de siembra del lote. Usa una fecha igual o posterior a la siembra.');
           return;
         }
-      } catch {}
+      } catch { /* fecha ilegible: se omite esta validación y decide el servidor */ }
     }
     const goal = Number(this.form.yield_target_t_ha);
     if (isNaN(goal) || goal < 4 || goal > 12) {
@@ -448,7 +448,7 @@ export class AnalysesPageComponent implements OnInit {
       this.form = { lotId: '', sampled_at: '', yield_target_t_ha: '7', ph: '', cec_cmol: '', mo_percent: '', ec_dS_m: '', na_cmol: '', p_mgkg: '', k_cmol: '', ca_cmol: '', mg_cmol: '', s_mgkg: '', b_mgkg: '', fe_mgkg: '', mn_mgkg: '', zn_mgkg: '', cu_mgkg: '' };
       await this.load();
       this.toast.show('Análisis creado correctamente', 'success');
-    } catch (e: any) {
+    } catch {
       const message = 'Hay errores en los datos del análisis. Revisa que la fecha y los nutrientes estén dentro de los rangos permitidos (por ejemplo, K no debe ser mayor a 5 cmol(+)/kg).';
       this.error.set(message);
       this.toast.show(message, 'error');
@@ -493,7 +493,7 @@ export class AnalysesPageComponent implements OnInit {
         downloadAcc.open = true;
         downloadAcc.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    } catch {}
+    } catch { /* el desplazamiento es cosmético: se ignora si falla */ }
   }}
 
 

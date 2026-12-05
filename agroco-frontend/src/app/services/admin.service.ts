@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { ApiService } from './api.service';
 
-type Pagination<T> = {
+interface Pagination<T> {
   data: T[];
   current_page: number;
   last_page: number;
   total: number;
-};
+}
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {

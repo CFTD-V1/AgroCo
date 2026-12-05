@@ -17,7 +17,7 @@ export class ApiService {
       if (platform === 'android' && typeof this.base === 'string' && this.base.includes('localhost')) {
         this.base = this.base.replace('localhost', '10.0.2.2');
       }
-    } catch {}
+    } catch { /* fuera de Capacitor no hay plataforma que detectar */ }
   }
 
   get<T>(path: string, auth = false) {

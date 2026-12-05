@@ -2,7 +2,7 @@ import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/cor
 
 import { ApiService } from '../services/api.service';
 
-type RiceTargets = {
+interface RiceTargets {
   N: number;
   P2O5: number;
   K2O: number;
@@ -10,9 +10,9 @@ type RiceTargets = {
   sat: Record<string, number>;
   criticals: Record<string, number>;
   micros_dose_kg_ha: Record<string, number>;
-};
+}
 
-type Req = { targets: { rice: RiceTargets } };
+interface Req { targets: { rice: RiceTargets } }
 
 @Component({
     selector: 'app-rice-requirements-page',

@@ -5,8 +5,8 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../services/api.service';
 import { AuthService } from '../services/auth.service';
 
-type LotLocation = { dept?: string; muni?: string; vereda?: string; lat?: number; lng?: number };
-type Lot = {
+interface LotLocation { dept?: string; muni?: string; vereda?: string; lat?: number; lng?: number }
+interface Lot {
   id: number;
   nombre: string;
   area_ha: number;
@@ -14,9 +14,9 @@ type Lot = {
   fecha_siembra?: string | null;
   analisis_suelo_total?: number;
   ubicacion?: LotLocation | null;
-};
+}
 
-type ColombiaDept = { id: number; departamento: string; ciudades: string[] };
+interface ColombiaDept { id: number; departamento: string; ciudades: string[] }
 
 @Component({
     selector: 'app-lots-page',

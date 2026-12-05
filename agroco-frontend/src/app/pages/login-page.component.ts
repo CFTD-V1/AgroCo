@@ -24,7 +24,7 @@ import { AuthService } from '../services/auth.service';
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4.2 3.8-7 8-7s8 2.8 8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </span>
               <input class="auth-input" [(ngModel)]="nombre" name="nombre" #nameCtrl="ngModel"
-                placeholder="Ej: Juan Carlos Perez Gomez" required autocomplete="name" autofocus
+                placeholder="Ej: Juan Carlos Perez Gomez" required autocomplete="name"
                 spellcheck="false" autocapitalize="words"
                 [attr.aria-invalid]="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)" />
             </div>
