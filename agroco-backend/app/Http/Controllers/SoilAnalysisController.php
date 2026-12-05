@@ -8,6 +8,7 @@ use App\Models\Lot;
 use App\Models\SoilAnalysis;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class SoilAnalysisController extends Controller
 {
@@ -99,7 +100,7 @@ class SoilAnalysisController extends Controller
      * Elimina un análisis de suelo y su plan asociado.
      * Ruta: DELETE /api/v1/soil-analyses/{soilAnalysis}
      */
-    public function destroy(SoilAnalysis $soilAnalysis): JsonResponse
+    public function destroy(SoilAnalysis $soilAnalysis): Response
     {
         $this->authorize('delete', $soilAnalysis->lot);
 
