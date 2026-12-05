@@ -31,6 +31,7 @@ $fasesLt = $plan['fases']['para_tu_lote']      ?? [];
 $resumenCompra = $plan['resumen_totales_lote'] ?? [];
 
 $phaseTitles = [
+    'presiembra'    => 'Presiembra (15 - 30 dias antes de sembrar)',
     'siembra'       => 'Siembra (0 - 20 dias)',
     'macollamiento' => 'Macollamiento (20 - 40 dias)',
     'embuche'       => 'Embuche (40 - 80 dias)',
@@ -331,11 +332,12 @@ $topProducts = collect($resumenCompra)
     <h2 class="top-pad section">Aplicaciones por fase del cultivo</h2>
     <p class="small">
         En esta parte dividimos la "comida" en momentos del crecimiento del cultivo:
-        siembra, macollamiento y embuche. Cada tabla indica que producto usar y cuantos kilos.
+        presiembra (solo si hay que encalar), siembra, macollamiento y embuche. Cada tabla indica que producto usar y cuantos kilos.
     </p>
 
     @php
         $titulos = [
+            'presiembra'    => 'Presiembra (15 - 30 dias antes de sembrar)',
             'siembra'       => 'Siembra (0 - 20 dias)',
             'macollamiento' => 'Macollamiento (20 - 40 dias)',
             'embuche'       => 'Embuche (40 - 80 dias)',
@@ -390,6 +392,7 @@ $topProducts = collect($resumenCompra)
         <h3>Cómo aplicar los fertilizantes</h3>
         <ul>
             <li>Calibra la barrena o aplicador antes de comenzar. Aplica solo con el suelo húmedo y sin lluvia fuerte para evitar pérdidas por lixiviación.</li>
+            <li>En presiembra, esparce la cal o dolomita en todo el lote 15-30 días antes de sembrar e incorpórala con el último pase de rastra; no la mezcles con fertilizantes nitrogenados.</li>
             <li>En siembra, distribuye yeso/amonio y DAP en banda a 8-10 cm del surco; cubre con luz y asegúrate de que el producto quede dentro del perfil de las primeras 10-15 cm.</li>
             <li>Durante macollamiento y embuche, reparte la urea y KCl como cobertura superficial en ambos lados del surco, siguiendo los porcentajes por fase que aparecen arriba; deja un espacio de 5-6 cm del tallo para evitar quema.</li>
             <li>Siempre humedece ligeramente después de cada fraccionamiento para activar los nutrientes, excepto si viene lluvia intensa (entonces espera a que la humedad se estabilice).</li>

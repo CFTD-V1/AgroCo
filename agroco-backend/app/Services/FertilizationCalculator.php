@@ -436,11 +436,15 @@ class FertilizationCalculator
         $kcl = $products['kcl_0_0_60'] ?? 0.0;
 
         return [
+            // Encalantes: 15-30 días antes de sembrar, incorporados, para que alcancen a
+            // reaccionar con el suelo. El yeso no corrige acidez y sí va a la siembra.
+            'pre_sowing' => [
+                'cal_agricola' => $products['cal_agricola'] ?? 0.0,
+                'dolomita' => $products['dolomita'] ?? 0.0,
+            ],
             'sowing' => [
                 'yeso_agricola' => $products['yeso_agricola'] ?? 0.0,
-                'cal_agricola' => $products['cal_agricola'] ?? 0.0,
                 'kieserita_16mg_13s' => $products['kieserita_16mg_13s'] ?? 0.0,
-                'dolomita' => $products['dolomita'] ?? 0.0,
                 'asam_21_24s' => $products['asam_21_24s'] ?? 0.0,
                 'dap_18_46_0' => $products['dap_18_46_0'] ?? 0.0,
                 'znso4_suelo' => $products['znso4_suelo'] ?? 0.0,
