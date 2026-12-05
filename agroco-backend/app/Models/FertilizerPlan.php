@@ -2,11 +2,34 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property string $uuid identificador público (UUIDv7 en registros nuevos)
+ * @property int $tenant_id empresa dueña del registro; nunca cambia
+ */
 class FertilizerPlan extends Model
 {
+    use BelongsToTenant, HasUuids;
+
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    /** Un plan pertenece a la empresa de su análisis. */
+    public function tenantIdFromParent(): ?int
+    {
+        if (! $this->soil_analysis_id) {
+            return null;
+        }
+
+        return SoilAnalysis::withoutGlobalScopes()->whereKey($this->soil_analysis_id)->value('tenant_id');
+    }
+
     protected $fillable = [
         'soil_analysis_id',
         'download_token',

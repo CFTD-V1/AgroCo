@@ -144,6 +144,7 @@ class FertilizerPlanResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'uuid' => $this->uuid, // identificador público estable (el id numérico se retirará)
             'analisis_suelo_id' => $this->soil_analysis_id,
 
             // Requerimientos nutricionales del cultivo (por ha y para el lote)

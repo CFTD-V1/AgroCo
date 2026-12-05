@@ -2,14 +2,35 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property string $uuid identificador público (UUIDv7 en registros nuevos)
+ * @property int $tenant_id empresa dueña del registro; nunca cambia
+ */
 class SoilAnalysis extends Model
 {
-    use HasFactory;
+    use BelongsToTenant, HasFactory, HasUuids;
+
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    /** Un análisis pertenece a la empresa de su lote. */
+    public function tenantIdFromParent(): ?int
+    {
+        if (! $this->lot_id) {
+            return null;
+        }
+
+        return Lot::withoutGlobalScopes()->whereKey($this->lot_id)->value('tenant_id');
+    }
 
     protected $fillable = [
         'lot_id',

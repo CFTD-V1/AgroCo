@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\StoreUserRequest;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +45,8 @@ class AuthController extends Controller
         // Si la ocupación incluye "administrador" (en cualquier caso), marcamos is_admin
         $isAdmin = false;
 
-        $user = User::create([
+        // Quien se registra solo en la app queda en la empresa por defecto.
+        $user = DB::transaction(fn () => tap(User::create([
             'primer_nombre' => $nameParts['primer_nombre'],
             'segundo_nombre' => $nameParts['segundo_nombre'],
             'primer_apellido' => $nameParts['primer_apellido'],
@@ -59,7 +62,7 @@ class AuthController extends Controller
             'is_admin' => $isAdmin,
             'normalized_full_name' => User::normalizeNameStatic($data['nombre_completo']),
             'api_token' => $this->generateUniqueUserToken(),
-        ]);
+        ]), fn (User $u) => $u->joinTenant(Tenant::default())));
 
         return response()->json([
             'message' => 'Usuario registrado exitosamente',

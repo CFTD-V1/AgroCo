@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -10,9 +12,39 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property string $uuid identificador público
+ */
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory;
+    use HasApiTokens, HasFactory, HasUuids;
+
+    /** El id interno sigue siendo bigint; uuid es el identificador público. */
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    /** @return HasMany<Membership, $this> */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
+    }
+
+    /** @return BelongsToMany<Tenant, $this> */
+    public function tenants(): BelongsToMany
+    {
+        return $this->belongsToMany(Tenant::class, 'memberships')->withPivot('role')->withTimestamps();
+    }
+
+    /** Une al usuario a una empresa; si ya es miembro, no hace nada. */
+    public function joinTenant(Tenant $tenant, string $role = Membership::ROLE_PRODUCER): Membership
+    {
+        return Membership::firstOrCreate(
+            ['tenant_id' => $tenant->getKey(), 'user_id' => $this->getKey()],
+            ['role' => $role]
+        );
+    }
 
     protected $fillable = [
         'primer_nombre',

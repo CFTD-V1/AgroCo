@@ -7,6 +7,7 @@ use App\Mail\PlanFertilizacionMailable;
 use App\Models\FertilizerPlan;
 use App\Models\SoilAnalysis;
 use App\Services\FertilizationCalculator;
+use App\Tenancy\TenantContext;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
@@ -156,14 +157,20 @@ class FertilizerPlanController extends Controller
         ]);
     }
 
-    public function download(FertilizerPlan $plan)
+    /**
+     * Descarga pública por enlace firmado: no hay sesión ni empresa activa, así que el
+     * plan se carga sin aislamiento después de validar la firma; la firma es la autorización.
+     */
+    public function download(string $plan, TenantContext $tenancy)
     {
         if (! request()->hasValidSignature()) {
             abort(401, 'Link inválido o expirado.');
         }
 
+        $plan = $tenancy->runWithoutTenancy(fn () => FertilizerPlan::query()->findOrFail((int) $plan));
+
         $token = request()->route('token') ?? request('token');
-        if (! $token || $token !== $plan->download_token) {
+        if (! $token || ! hash_equals((string) $plan->download_token, (string) $token)) {
             abort(401, 'Token de descarga inválido.');
         }
 
