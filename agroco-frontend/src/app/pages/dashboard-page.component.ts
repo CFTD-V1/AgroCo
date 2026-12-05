@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ApiService } from '../services/api.service';
 
-type Lot = { id: number; nombre: string; area_ha: number; analisis_suelo_total?: number };
+interface Lot { id: number; nombre: string; area_ha: number; analisis_suelo_total?: number }
 
 @Component({
     selector: 'app-dashboard-page',
@@ -353,7 +353,7 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
           this.anchor.set(price as number);
           this.lastFetch = Date.now();
         }
-      } catch {}
+      } catch { /* sin precio del mercado el panel sigue funcionando */ }
     }
 
     // 2) Simulación de movimiento con picos visibles cada 5s

@@ -16,7 +16,8 @@
     "android:build:apk": "npm run build:prod && npx cap copy && cd android && .\\gradlew.bat assembleDebug",
     "android:build:aab": "npm run build:prod && npx cap copy && cd android && .\\gradlew.bat bundleRelease",
     "android:build:apk:posix": "npm run build:prod && npx cap copy && (cd android && ./gradlew assembleDebug)",
-    "android:build:aab:posix": "npm run build:prod && npx cap copy && (cd android && ./gradlew bundleRelease)"
+    "android:build:aab:posix": "npm run build:prod && npx cap copy && (cd android && ./gradlew bundleRelease)",
+    "lint": "ng lint --max-warnings=147"
   },
   "private": true,
   "dependencies": {
@@ -39,7 +40,10 @@
     "@angular-devkit/build-angular": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.2",
+    "@eslint/js": "^10.0.1",
     "@types/jasmine": "~5.1.0",
+    "angular-eslint": "22.8.0",
+    "eslint": "^10.14.0",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~5.2.0",
     "karma": "~6.4.0",
@@ -47,6 +51,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.72.2"
   }
 }

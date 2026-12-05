@@ -4,14 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
 import { ApiService } from '../services/api.service';
 
-type ChatMsg = {
+interface ChatMsg {
   role: 'user' | 'bot';
   text: string;
   timestamp?: string;
   error?: boolean;
   status?: 'sending' | 'sent' | 'delivered' | 'seen';
-};
-type ChatHistoryItem = { role: string; message: string; created_at?: string };
+}
+interface ChatHistoryItem { role: string; message: string; created_at?: string }
 
 @Component({
     selector: 'app-chat-widget',
@@ -378,7 +378,7 @@ export class ChatWidgetComponent {
 
   private sanitizeReply(text: string): string {
     if (!text) return '';
-    const trimmed = text.replace(/Tip\s*para\s*ti[:\.]?[\s\S]*$/i, '').trim();
+    const trimmed = text.replace(/Tip\s*para\s*ti[:.]?[\s\S]*$/i, '').trim();
     return trimmed
       .split(/\r?\n/)
       .map(l => l.trim())
@@ -399,7 +399,7 @@ export class ChatWidgetComponent {
   private restoreHistory() {
     const key = this.storageKey();
     this.storageKeyRef = key;
-    try { localStorage.removeItem(key); } catch { }
+    try { localStorage.removeItem(key); } catch { /* almacenamiento no disponible: no hay historial que borrar */ }
     this.resetConversation();
   }
   private persistHistory(_history: ChatMsg[]) { return; }

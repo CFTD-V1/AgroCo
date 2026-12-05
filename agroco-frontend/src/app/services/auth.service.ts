@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { ApiService } from './api.service';
 
-type User = {
+interface User {
   id: number;
   nombre_completo: string;
   email?: string | null;
@@ -12,7 +12,7 @@ type User = {
   tipo_documento?: string | null;
   must_change_password?: boolean;
   is_admin?: boolean;
-};
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -47,7 +47,7 @@ export class AuthService {
   }
 
   async logout() {
-    try { if (this._token()) await this.api.post('/api/v1/logout', {}, true); } catch {}
+    try { if (this._token()) await this.api.post('/api/v1/logout', {}, true); } catch { /* aunque el servidor no responda, la sesión local se cierra igual */ }
     this._token.set(null); this._user.set(null); localStorage.removeItem('agroco_token');
   }
 

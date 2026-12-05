@@ -7,7 +7,7 @@ import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { BarHeightCapPipe } from '../pipes/bar-height-cap.pipe';
 
-type Summary = {
+interface Summary {
   totals: { users: number; admins: number; soil_analyses: number; fertilizer_plans: number };
   recent: { users_week: number; soil_analyses_week: number; fertilizer_plans_week: number; soil_analyses_month: number; fertilizer_plans_month: number };
   series: {
@@ -15,10 +15,10 @@ type Summary = {
     analyses_last_14_days: { date: string; count: number }[];
     plans_last_14_days: { date: string; count: number }[];
   };
-};
+}
 
-type PaginationMeta = { page: number; last_page: number; total: number };
-type SeriesPoint = { date: string; count: number };
+interface PaginationMeta { page: number; last_page: number; total: number }
+interface SeriesPoint { date: string; count: number }
 
 function defaultUserForm() {
   return {

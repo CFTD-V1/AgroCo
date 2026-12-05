@@ -5,8 +5,8 @@ import { ApiService } from '../services/api.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 
-type LotLocation = { dept?: string; muni?: string; vereda?: string; lat?: number; lng?: number };
-type Lot = { id: number; nombre: string; area_ha: number; cultivo: string; fecha_siembra?: string | null; analisis_suelo_total?: number; ubicacion?: LotLocation | null };
+interface LotLocation { dept?: string; muni?: string; vereda?: string; lat?: number; lng?: number }
+interface Lot { id: number; nombre: string; area_ha: number; cultivo: string; fecha_siembra?: string | null; analisis_suelo_total?: number; ubicacion?: LotLocation | null }
 
 @Component({
     selector: 'app-lots-created-page',
