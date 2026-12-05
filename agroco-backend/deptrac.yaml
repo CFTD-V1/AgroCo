@@ -1,0 +1,63 @@
+# Reglas de arquitectura (Deptrac). Una dependencia no permitida rompe la CI.
+# Hoy: capas del MVC de Laravel. Cuando existan los módulos (app/Modules/*) se agregan
+# sus fronteras y la regla Domain -> nada de Illuminate.
+deptrac:
+  paths:
+    - ./app
+  layers:
+    - name: Controller
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Controllers\\.*' }
+    - name: Request
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Requests\\.*' }
+    - name: Resource
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Resources\\.*' }
+    - name: Middleware
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Middleware\\.*' }
+    - name: HttpKernel
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Kernel$' }
+    - name: Service
+      collectors:
+        - { type: classLike, value: '^App\\Services\\.*' }
+    - name: Model
+      collectors:
+        - { type: classLike, value: '^App\\Models\\.*' }
+    - name: Policy
+      collectors:
+        - { type: classLike, value: '^App\\Policies\\.*' }
+    - name: Mail
+      collectors:
+        - { type: classLike, value: '^App\\Mail\\.*' }
+    - name: Console
+      collectors:
+        - { type: classLike, value: '^App\\Console\\.*' }
+    - name: Provider
+      collectors:
+        - { type: classLike, value: '^App\\Providers\\.*' }
+    - name: Exception
+      collectors:
+        - { type: classLike, value: '^App\\Exceptions\\.*' }
+    # Capa externa: lo que es propio de HTTP en Laravel
+    - name: LaravelHttp
+      collectors:
+        - { type: classLike, value: '^Illuminate\\Http\\.*' }
+        - { type: classLike, value: '^Illuminate\\Routing\\.*' }
+        - { type: classLike, value: '^Illuminate\\Foundation\\Http\\.*' }
+  ruleset:
+    Controller: [Request, Resource, Service, Model, Mail, LaravelHttp]
+    Request: [Model, LaravelHttp]
+    Resource: [Model, LaravelHttp]
+    Middleware: [Model, Provider, LaravelHttp]   # RouteServiceProvider::HOME (esqueleto de Laravel)
+    HttpKernel: [Middleware, LaravelHttp]
+    Service: [Model]          # la lógica de negocio no conoce HTTP
+    Model: []                 # los modelos no dependen de otras capas de la app
+    Policy: [Model]
+    Mail: [Model]
+    Console: [Model, Service]
+    Provider: [Model, Policy, LaravelHttp]
+    Exception: [LaravelHttp]
+    LaravelHttp: ~
