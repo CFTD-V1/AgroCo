@@ -19,7 +19,7 @@ class LoginRequest extends FormRequest
         $document = preg_replace('/\D+/', '', (string) $this->input('documento_identidad'));
 
         $this->merge([
-            'nombre_completo'     => $fullName,
+            'nombre_completo' => $fullName,
             'documento_identidad' => $document,
         ]);
     }
@@ -61,12 +61,12 @@ class LoginRequest extends FormRequest
     {
         return [
             'nombre_completo.required' => 'Debes indicar tu nombre completo.',
-            'nombre_completo.min'      => 'El nombre completo debe tener al menos 5 caracteres.',
-            'nombre_completo.max'      => 'El nombre completo no puede superar los 150 caracteres.',
-            'nombre_completo.regex'    => 'El nombre completo solo puede contener letras, espacios, apóstrofes y puntos.',
+            'nombre_completo.min' => 'El nombre completo debe tener al menos 5 caracteres.',
+            'nombre_completo.max' => 'El nombre completo no puede superar los 150 caracteres.',
+            'nombre_completo.regex' => 'El nombre completo solo puede contener letras, espacios, apóstrofes y puntos.',
 
             'documento_identidad.required' => 'El número de identificación es obligatorio.',
-            'documento_identidad.regex'    => 'El número de identificación debe tener entre 6 y 12 dígitos.',
+            'documento_identidad.regex' => 'El número de identificación debe tener entre 6 y 12 dígitos.',
         ];
     }
 }

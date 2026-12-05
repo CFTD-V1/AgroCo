@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use PHPUnit\Framework\Attributes\Test;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class AdminAccessTest extends TestCase
@@ -16,7 +16,7 @@ class AdminAccessTest extends TestCase
     public function the_old_hardcoded_admin_credentials_no_longer_work(): void
     {
         $response = $this->postJson('/api/v1/login', [
-            'nombre_completo'     => 'admin1',
+            'nombre_completo' => 'admin1',
             'documento_identidad' => '1234567890',
         ]);
 

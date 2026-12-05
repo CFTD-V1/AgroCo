@@ -16,16 +16,16 @@ class StoreUserRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $fullName  = Str::squish((string) $this->input('nombre_completo'));
-        $document  = preg_replace('/\D+/', '', (string) $this->input('documento_identidad'));
+        $fullName = Str::squish((string) $this->input('nombre_completo'));
+        $document = preg_replace('/\D+/', '', (string) $this->input('documento_identidad'));
         $occupation = Str::squish((string) $this->input('ocupacion'));
-        $email     = $this->input('email');
+        $email = $this->input('email');
 
         $this->merge([
-            'nombre_completo'     => $fullName,
+            'nombre_completo' => $fullName,
             'documento_identidad' => $document,
-            'ocupacion'           => $occupation,
-            'email'               => $email ? Str::lower(trim($email)) : null,
+            'ocupacion' => $occupation,
+            'email' => $email ? Str::lower(trim($email)) : null,
         ]);
     }
 
@@ -152,23 +152,22 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'nombre_completo.required' => 'El nombre completo es obligatorio.',
-            'nombre_completo.min'      => 'El nombre completo debe tener al menos 5 caracteres.',
-            'nombre_completo.max'      => 'El nombre completo no puede superar los 150 caracteres.',
-            'nombre_completo.regex'    => 'El nombre completo solo puede contener letras, espacios, apóstrofes y puntos.',
+            'nombre_completo.min' => 'El nombre completo debe tener al menos 5 caracteres.',
+            'nombre_completo.max' => 'El nombre completo no puede superar los 150 caracteres.',
+            'nombre_completo.regex' => 'El nombre completo solo puede contener letras, espacios, apóstrofes y puntos.',
 
             'documento_identidad.required' => 'El número de identificación es obligatorio.',
-            'documento_identidad.regex'    => 'El número de identificación debe tener entre 6 y 12 dígitos.',
-            'documento_identidad.unique'   => 'El número de identificación ya está registrado.',
+            'documento_identidad.regex' => 'El número de identificación debe tener entre 6 y 12 dígitos.',
+            'documento_identidad.unique' => 'El número de identificación ya está registrado.',
 
             'ocupacion.required' => 'La ocupación es obligatoria.',
-            'ocupacion.min'      => 'La ocupación debe tener al menos 3 caracteres.',
-            'ocupacion.max'      => 'La ocupación no puede superar los 120 caracteres.',
-            'ocupacion.regex'    => 'La ocupación contiene caracteres no permitidos.',
+            'ocupacion.min' => 'La ocupación debe tener al menos 3 caracteres.',
+            'ocupacion.max' => 'La ocupación no puede superar los 120 caracteres.',
+            'ocupacion.regex' => 'La ocupación contiene caracteres no permitidos.',
 
-            'email.email'  => 'El correo electrónico no es válido.',
-            'email.max'    => 'El correo electrónico no puede superar los 255 caracteres.',
+            'email.email' => 'El correo electrónico no es válido.',
+            'email.max' => 'El correo electrónico no puede superar los 255 caracteres.',
             'email.unique' => 'El correo electrónico ya está en uso.',
         ];
     }
 }
-

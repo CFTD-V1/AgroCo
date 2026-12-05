@@ -3,11 +3,11 @@
 namespace App\Providers;
 
 // use Illuminate\Support\Facades\Gate;
-use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use App\Models\Lot;
-use App\Policies\LotPolicy;
 use App\Models\SoilAnalysis;
+use App\Policies\LotPolicy;
 use App\Policies\SoilAnalysisPolicy;
+use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
 {

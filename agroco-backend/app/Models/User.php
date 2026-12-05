@@ -92,7 +92,7 @@ class User extends Authenticatable
 
     public function setPasswordAttribute($value): void
     {
-        if (!empty($value)) {
+        if (! empty($value)) {
             $this->attributes['password'] = Str::startsWith($value, '$2y$')
                 ? $value
                 : Hash::make($value);
@@ -112,7 +112,7 @@ class User extends Authenticatable
     {
         $doc = (string) $this->documento_identidad;
 
-        return str_repeat('*', max(0, strlen($doc) - 3)) . substr($doc, -3);
+        return str_repeat('*', max(0, strlen($doc) - 3)).substr($doc, -3);
     }
 
     public function isLocked(): bool

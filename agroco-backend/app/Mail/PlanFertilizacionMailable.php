@@ -24,11 +24,11 @@ class PlanFertilizacionMailable extends Mailable
         return $this->subject('Plan de fertilización - Lote '.$this->lot->id)
             ->view('emails.plan_fertilizacion')
             ->attach($this->pdfFullPath, [
-                'as'   => 'plan_fertilizacion.pdf',
+                'as' => 'plan_fertilizacion.pdf',
                 'mime' => 'application/pdf',
             ])
             ->with([
-                'lot'  => $this->lot,
+                'lot' => $this->lot,
                 'soil' => $this->soil,
                 'data' => $this->planData,
             ]);
