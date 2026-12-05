@@ -1,0 +1,6 @@
+# Commits de solo formato: git blame los salta.
+# Para activarlo en tu equipo: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub lo aplica solo.)
+
+# Pint en todo el backend
+9177db3b94fc03cf7cd890cff54f9fa856968b57
