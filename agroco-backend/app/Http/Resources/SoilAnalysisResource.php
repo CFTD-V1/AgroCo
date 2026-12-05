@@ -59,9 +59,7 @@ class SoilAnalysisResource extends JsonResource
                         return null;
                     }
 
-                    $disk = Storage::disk('public');
-                    $file = collect($disk->files('plans'))
-                        ->first(fn ($path) => str_starts_with(basename($path), "plan_fertilizacion_{$plan->id}_"));
+                    $exists = Storage::disk('plans')->exists($plan->pdfPath());
 
                     $token = $plan->download_token;
                     if (! $token) {
@@ -77,8 +75,8 @@ class SoilAnalysisResource extends JsonResource
 
                     return [
                         'id' => $plan->id,
-                        'pdf_file' => $file ? basename($file) : null,
-                        'pdf_exists' => $file ? $disk->exists($file) : false,
+                        'pdf_file' => $exists ? $plan->pdfDownloadName() : null,
+                        'pdf_exists' => $exists,
                         'pdf_download' => $downloadUrl,
                         'data' => new FertilizerPlanResource($plan),
                     ];

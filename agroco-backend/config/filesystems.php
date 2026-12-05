@@ -44,6 +44,15 @@ return [
             'throw' => false,
         ],
 
+        // PDF de planes: privados. Solo se entregan por la descarga firmada
+        // (FertilizerPlanController::download), nunca por /storage.
+        'plans' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/plans'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

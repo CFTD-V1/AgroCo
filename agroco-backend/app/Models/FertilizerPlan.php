@@ -20,6 +20,18 @@ class FertilizerPlan extends Model
         return ['uuid'];
     }
 
+    /** Ruta del PDF dentro del disco privado 'plans': una carpeta por empresa. */
+    public function pdfPath(): string
+    {
+        return "{$this->tenant_id}/{$this->uuid}.pdf";
+    }
+
+    /** Nombre con el que el usuario recibe el archivo. */
+    public function pdfDownloadName(): string
+    {
+        return "plan_fertilizacion_{$this->id}.pdf";
+    }
+
     /** Un plan pertenece a la empresa de su análisis. */
     public function tenantIdFromParent(): ?int
     {

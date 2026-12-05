@@ -88,20 +88,10 @@ class FertilizerPlanController extends Controller
             ], 422);
         }
 
-        $storage = Storage::disk('public');
-        $directory = 'plans';
-        if (! $storage->exists($directory)) {
-            $storage->makeDirectory($directory);
-        }
-
-        $filename = sprintf('plan_fertilizacion_%d_%s.pdf', $plan->id, $plan->download_token);
-        $relativePath = "{$directory}/{$filename}";
-
-        foreach ($storage->files($directory) as $path) {
-            if (str_starts_with($path, "plan_fertilizacion_{$plan->id}_") && $path !== $relativePath) {
-                $storage->delete($path);
-            }
-        }
+        // Privado: ruta fija por plan, así regenerarlo reemplaza el archivo anterior.
+        $storage = Storage::disk('plans');
+        $relativePath = $plan->pdfPath();
+        $filename = $plan->pdfDownloadName();
 
         $pdf = Pdf::loadView('pdf.plan_fertilizacion', [
             'plan' => $resource,
@@ -127,7 +117,7 @@ class FertilizerPlanController extends Controller
                     $soilAnalysis->lot,
                     $soilAnalysis,
                     $resource,
-                    storage_path("app/public/{$relativePath}")
+                    $storage->path($relativePath)
                 )
             );
             $mailSent = true;
@@ -147,7 +137,6 @@ class FertilizerPlanController extends Controller
             'lot_id' => $soilAnalysis->lot_id,
             'area_ha' => $soilAnalysis->lot->area_ha ?? 1,
             'pdf_file' => $filename,
-            'pdf_path' => $relativePath,
             'pdf_download' => $signedUrl,
             'mail_sent' => $mailSent,
             'plan' => $resource,
@@ -174,20 +163,14 @@ class FertilizerPlanController extends Controller
             abort(401, 'Token de descarga inválido.');
         }
 
-        $storage = Storage::disk('public');
-        $file = collect($storage->files('plans'))
-            ->first(fn ($path) => str_starts_with(basename($path), "plan_fertilizacion_{$plan->id}_"));
-
-        if (! $file || ! $storage->exists($file)) {
+        $storage = Storage::disk('plans');
+        if (! $storage->exists($plan->pdfPath())) {
             abort(404, 'Archivo no encontrado.');
         }
 
-        $filename = basename($file);
-        $absolute = storage_path("app/public/{$file}");
-
-        return response()->download($absolute, $filename, [
+        return $storage->download($plan->pdfPath(), $plan->pdfDownloadName(), [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 
