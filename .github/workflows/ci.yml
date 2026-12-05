@@ -61,6 +61,18 @@ jobs:
       - name: Instalar dependencias
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Formato (Pint)
+        run: composer lint
+
+      - name: Análisis estático (Larastan)
+        run: composer analyse
+
+      - name: Reglas de arquitectura (Deptrac)
+        run: composer arch
+
+      - name: Vulnerabilidades en dependencias
+        run: composer audit
+
       - name: Preparar entorno de pruebas
         run: |
           cp .env.testing.example .env.testing
@@ -88,5 +100,26 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Lint (ESLint con tope de avisos)
+        run: npm run lint
+
       - name: Compilar
         run: npx ng build
+
+      # Solo dependencias de producción. Umbral "critical" mientras @capacitor/cli 7
+      # arrastra avisos "high" (tar); al migrar a Capacitor 9 se baja a "high".
+      - name: Vulnerabilidades en dependencias
+        run: npm audit --omit=dev --audit-level=critical
+
+  secretos:
+    name: Secretos (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Revisa solo los commits nuevos del push o del PR, no el historial antiguo.
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
