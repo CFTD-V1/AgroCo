@@ -120,6 +120,6 @@ jobs:
           fetch-depth: 0
 
       # Revisa solo los commits nuevos del push o del PR, no el historial antiguo.
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
